@@ -93,7 +93,7 @@ h2{font-size:23px;font-weight:680}
 .linehead h2{font-size:22px;display:flex;align-items:center;gap:12px}
 .linehead h2:before{content:"";width:4px;height:21px;border-radius:2px;background:var(--green)}
 .linehead button{color:#4b6157;font-weight:500;font-size:14px;gap:6px}
-.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.cards{display:grid;gap:14px}
 .course{padding:12px 11px;gap:13px;text-align:left;justify-content:flex-start;min-width:0;background:var(--paper);border-radius:14px}
 .course svg{width:34%;max-width:78px;border-radius:9px}
 .course>span{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -153,7 +153,7 @@ details.block summary span{margin-left:12px;color:var(--muted);font:italic 16px 
 .warn{text-align:center;color:#923b14;padding:7px 12px;font-size:14px;background:#fff4db}
 @media(min-width:1480px){.headline{padding:40px 0 29px}.panel{padding:30px 32px}.speak{font-size:17px}}
 @media(max-width:1190px){.wrap{width:93%}.workspace{gap:16px;grid-template-columns:minmax(0,1.65fr) minmax(350px,1fr)}.panel{padding:23px}.board{min-height:472px}.course{gap:8px;padding:9px}.course b{font-size:15px}.cards{gap:10px}.hot{font-size:15px;padding:7px 14px;min-width:70px}.tabs button{padding:10px 14px}.lab .seg button{padding:7px 10px}}
-@media(max-width:980px){nav{gap:22px;margin:0}.wrap{width:94%}.cards:not(.wide){display:flex;overflow:auto;margin-right:-3vw;padding-right:3vw;scroll-snap-type:x proximity}.course{min-width:188px;scroll-snap-align:start}.board{min-height:440px}.tabs button{font-size:14px;padding:9px;gap:5px}.headline{padding:25px 0 20px}.panel{padding:20px}.workspace{grid-template-columns:minmax(0,1.5fr) minmax(323px,1fr)}.choice{padding:10px}.hot{font-size:14px;padding:6px 10px;min-width:59px}.toptools,.bottomtools{left:14px;right:14px}.speak{line-height:1.72}.concept{margin-top:14px}.concept strong{font-size:25px}.questions{margin:14px 0;padding-top:14px}.primary,.outline{padding:11px 17px}.boardChoices button{font-size:14px;padding:8px 12px}}
+@media(max-width:980px){nav{gap:22px;margin:0}.wrap{width:94%}.board{min-height:440px}.tabs button{font-size:14px;padding:9px;gap:5px}.headline{padding:25px 0 20px}.panel{padding:20px}.workspace{grid-template-columns:minmax(0,1.5fr) minmax(323px,1fr)}.choice{padding:10px}.hot{font-size:14px;padding:6px 10px;min-width:59px}.toptools,.bottomtools{left:14px;right:14px}.speak{line-height:1.72}.concept{margin-top:14px}.concept strong{font-size:25px}.questions{margin:14px 0;padding-top:14px}.primary,.outline{padding:11px 17px}.boardChoices button{font-size:14px;padding:8px 12px}}
 @media(max-width:800px){
 header .wrap{flex-wrap:wrap;gap:0;height:auto;padding-top:12px}nav{order:3;height:50px;width:100%;justify-content:space-around;gap:0}
 nav button{font-size:15px;gap:6px}.logo{font-size:21px}.logo svg{width:32px;height:32px}.progress i{width:22px}.progress{font-size:13px;gap:7px}
@@ -171,9 +171,60 @@ h1{font-size:30px}.headline{padding:20px 0 14px}.panel{padding:22px}
 .tool{height:33px;min-width:34px}.hot{font-size:13px;padding:6px 8px;min-width:54px;letter-spacing:0}.pin:after{width:8px;height:8px}.pin.on:after{width:10px;height:10px}
 .swatches button{width:21px;height:21px}.plain{font-size:13px}.tabs button{font-size:14px}.tabs{padding:4px}
 h1{font-size:27px}.boardChoices{gap:6px}.boardChoices button{min-width:0;padding:7px 11px}.panel{padding:18px}.face{width:35px}.linehead{margin:24px 0 13px}.block{padding:17px}
-.wide .course svg{max-width:65px}.search{width:100%}.choice{padding:11px 13px}.course{min-width:174px}.meta span{width:15px}
+.wide .course svg{max-width:65px}.search{width:100%}.choice{padding:11px 13px}.meta span{width:15px}
 }
 @media(max-width:360px){.tabs svg,.progress i{display:none}nav button{font-size:14px}.hot{padding:5px;min-width:44px}.boardChoices button{padding:6px 8px}}
+
+.classroom{display:grid;grid-template-columns:clamp(194px,16vw,226px) minmax(0,1fr);align-items:start;gap:clamp(18px,2vw,34px);padding-top:28px}
+.lesson .headline{padding:0 0 23px}
+.rail{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:10px;position:sticky;top:16px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.rail .linehead{margin:2px 4px 9px 9px}
+.rail .linehead h2{font-size:18px;gap:9px}
+.rail .linehead button{font-size:16px}
+.rail .cards{gap:3px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.rail .course{padding:5px 9px;gap:13px;border-color:transparent;background:transparent;border-radius:11px}
+.rail .course>svg{width:42px;border-radius:8px}
+.rail .course>span{gap:2px}
+.rail .course small{font-size:12px;line-height:16px;letter-spacing:.7px}
+.rail .course b{font-size:15px;font-weight:565}
+.rail .course:hover{background:#f4f5ef;box-shadow:none;color:var(--green)}
+.rail .course.active{background:#e4efe7;color:var(--green);box-shadow:none;border-color:#9bb7aa}
+.rail .course.active b{font-weight:700}
+.rail .course:focus-visible{outline-offset:-3px}
+@media(min-width:981px){
+header .wrap,main:has(.classroom){width:min(95%,1510px)}
+}
+@media(min-width:981px) and (max-width:1260px){
+.classroom{grid-template-columns:183px minmax(0,1fr);gap:16px}
+.lesson .headline{gap:12px}.lesson h1{font-size:30px}
+.lesson .tabs button{padding:10px 9px;font-size:14px;gap:5px}
+.workspace{grid-template-columns:minmax(0,1fr) 326px;gap:14px}
+.panel{padding:20px}.choice{padding:10px}.hot{font-size:14px;min-width:58px;padding:6px 10px}
+.rail .course{padding:5px 6px;gap:10px}
+}
+@media(min-width:740px) and (max-width:980px){
+.classroom{grid-template-columns:181px minmax(0,1fr);gap:15px;padding-top:20px}
+.workspace{display:flex;flex-direction:column;gap:14px}
+.lesson .headline{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:14px}
+.lesson .tabs button{flex:1}.lesson h1{font-size:29px}
+.board{min-height:0}.scene{margin:25px 0}
+}
+@media(max-height:780px) and (min-width:740px){
+.classroom{padding-top:20px}.rail .course>svg{width:36px}
+.rail .course{padding-block:4px}.rail .course>span{gap:0}
+.rail .cards{gap:2px}
+}
+@media(max-width:739px){
+.classroom{display:block;padding-top:12px}
+.route-toggle{position:sticky;top:7px;z-index:4;border-radius:10px;padding:8px 13px;font-size:14px;background:var(--paper);border:1px solid #c5d2c6;color:var(--green);font-weight:600;box-shadow:0 2px 6px #102e2110}
+.lesson .headline{padding:12px 0 14px}
+dialog.drawer{width:min(290px,86vw);height:100dvh;max-height:none;margin:0;border:0;padding:0;border-radius:0 16px 16px 0}
+.drawer .rail{border:0;border-radius:0;position:static;max-height:100%;padding:16px 14px}
+.drawer .rail .linehead{margin-bottom:15px}
+.drawer .rail .course{padding:8px 12px}
+.drawer .rail .course>svg{width:45px}
+body:has(.drawer[open]){overflow:hidden}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -558,6 +609,7 @@ function scene(big=false){
 
 const $=s=>document.querySelector(s)
 const main=$('main'),modal=$('dialog')
+const narrow=matchMedia('(max-width: 739px)')
 const icon=i=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+icons[i]+'</svg>'
 function btn(cmd,text,cl='',title='',on){
  return `<button data-go="${cmd}" class="${cl}"${title?' aria-label="'+title+'" title="'+title+'"':''}${typeof on==='boolean'?' aria-pressed="'+on+'"':''}>${text}</button>`
@@ -588,14 +640,31 @@ function heading(meta,h,aside=''){
  return '<section class="headline"><div><div class="meta">'+meta+'</div><h1>'+h+'</h1></div>'+aside+'</section>'
 }
 function route(wide=false){
- let start=wide?0:Math.floor(L/5)*5
- return '<div class="cards '+(wide?'wide':'')+'">'+lessons.map((o,i)=>btn('lesson:'+i,thumbs[i]+`<span><small>LESSON ${two(i+1)}${done.includes(i)?icon('circle-check'):''}</small><b>${o.unit}</b>${wide?'<small>'+o.title+'</small>':''}</span>`,'course '+(L===i?'active':''),'第 '+(i+1)+' 课，'+o.unit+(done.includes(i)?'，已完成':''))).slice(start,wide?10:start+5).join('')+'</div>'
+ return '<div class="cards '+(wide?'wide':'')+'">'+lessons.map((o,i)=>btn('lesson:'+i,thumbs[i]+`<span><small>LESSON ${two(i+1)}${done.includes(i)?icon('circle-check'):''}</small><b>${o.unit}</b>${wide?'<small>'+o.title+'</small>':''}</span>`,'course '+(L===i?'active':''),'第 '+(i+1)+' 课，'+o.unit+(done.includes(i)?'，已完成':''))).join('')+'</div>'
+}
+function sidebar(){
+ const action=narrow.matches?btn('close',icon('x'),'x','关闭课程路线'):btn('map',icon('layout-grid'),'x','查看课程总览')
+ return '<aside class="rail" aria-label="课程路线"><div class="linehead"><h2>课程路线</h2>'+action+'</div>'+route()+'</aside>'
+}
+function highlightLesson(root){
+ const active=root.querySelector('.rail .active')
+ if(!active)return
+ active.setAttribute('aria-current','step')
+ const list=active.parentElement
+ if(list.scrollHeight>list.clientHeight)list.scrollTop=active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2
 }
 function room(){
  const o=current(),tabs=[['scan','观察拆解'],['sliders-horizontal','动手实验'],['circle-check','随堂测验']]
- main.innerHTML=heading(`<b>LESSON ${two(L+1)}</b><span></span>${o.unit}<em></em><small>${icon('clock-3')} 约 ${o.min} 分钟</small>`,o.title,'<div class="tabs">'+tabs.map(([i,t],j)=>btn('mode:'+j,icon(i)+t,mode===j?'on':'','',mode===j)).join('')+'</div>')+
- '<section class="workspace">'+scene()+panel()+'</section><div class="linehead"><h2>课程路线</h2>'+btn('map','查看全部 10 课'+icon('layout-grid'))+'</div>'+route()
+ main.innerHTML='<div class="classroom">'+(narrow.matches?btn('drawer',icon('layout-grid')+'课程路线','route-toggle'):sidebar())+'<div class="lesson">'+
+ heading(`<b>LESSON ${two(L+1)}</b><span></span>${o.unit}<em></em><small>${icon('clock-3')} 约 ${o.min} 分钟</small>`,o.title,'<div class="tabs">'+tabs.map(([i,t],j)=>btn('mode:'+j,icon(i)+t,mode===j?'on':'','',mode===j)).join('')+'</div>')+
+ '<section class="workspace">'+scene()+panel()+'</section></div></div>'
+ highlightLesson(main)
 }
+modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()})
+narrow.addEventListener('change',()=>{
+ if(modal.open&&modal.className==='drawer')modal.close()
+ if(view==='room')room()
+})
 function tutor(){
  const on=stars.includes(ref())
  return '<div class="tutor"><div class="face">'+teacher+'</div>阿禾老师'+(mode===2?'<small>'+(complete?'已完成':'第 '+(number+1)+' / 2 题')+'</small>':mode===0?'<div class="actions">'+btn('edit',icon('square-pen'),'','记笔记')+btn('star',icon('bookmark'),on?'saved':'',on?'取消收藏':'收藏知识点',on)+'</div>':'<div class="actions">'+btn('reset',icon('rotate-ccw')+'重置','plain')+'</div>')+'</div>'
@@ -680,7 +749,14 @@ document.addEventListener('click',e=>{
  const [op,x,y]=command.split(':'),n=+x,id=x||ref()
  switch(op){
  case 'room':case 'map':case 'terms':case 'notes':return show(op)
- case 'lesson':return enter(n)
+ case 'drawer':
+ modal.className='drawer';modal.innerHTML=sidebar();modal.showModal()
+ highlightLesson(modal)
+ return
+ case 'lesson':
+ if(modal.open)modal.close()
+ if(view==='room'&&n===L)return
+ return enter(n)
  case 'jump':return enter(n,+y)
  case 'mode':if(n===mode)return;mode=n;ask=-1;visible=true;save();room();return
  case 'step':part=n;ask=-1;save();break
@@ -706,7 +782,7 @@ document.addEventListener('click',e=>{
  case 'answer':answer=n;break
  case 'again':answer=-1;break
  case 'retry':resetQuiz();break
- case 'next':if(number===0){number=1;answer=-1}else{complete=true;if(!done.includes(L))done.push(L);save();nav()}break
+ case 'next':if(number===0){number=1;answer=-1}else{complete=true;if(!done.includes(L))done.push(L);save();nav();room();return}break
  }
  redraw()
 })
