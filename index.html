@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>衣研所 · 互动服装课堂</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f8f8f4;--paper:#fffefa;--ink:#1f2a26;--muted:#63706b;--green:#215345;--line:#dfe3db;--light:#edf2ec;--hot:#ce5026;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:8px;line-height:1.4;transition:color .16s,background .16s,box-shadow .16s,border .16s;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d8863b;outline-offset:3px}
+button:hover:not(:disabled){color:var(--hot)}
+svg{display:block;flex-shrink:0}svg.i{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+p,h1,h2,h3{margin:0}h1,h2,h3{line-height:1.4}small{font-size:14px;color:var(--muted)}
+.wrap{width:min(91%,1250px);margin:auto}
+header{background:#fffefa;border-bottom:1px solid var(--line)}
+header .wrap{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-weight:800;letter-spacing:2px;font-size:25px;color:#183e34;gap:9px}
+.logo svg{width:39px;height:39px}
+nav{display:flex;gap:44px;height:100%;margin-left:22px}
+nav button{color:#5d6762;position:relative;font-size:16px;font-weight:500}
+nav button.active{color:var(--green);font-weight:650}
+nav button.active:after{content:"";position:absolute;bottom:0;height:3px;background:var(--green);border-radius:4px;width:100%}
+.progress{gap:11px;font-size:14px;font-weight:500;color:#505c56}
+.progress b{font-family:var(--mono);font-size:14px;color:var(--green)}
+.progress i{width:27px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at center,var(--paper) 50%,transparent 53%),conic-gradient(var(--green) var(--p),#e0e5df 0)}
+.headline{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:34px 0 25px}
+.meta{font-size:14px;display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:500}
+.meta b{color:var(--hot);font:600 14px var(--mono);letter-spacing:1.4px}
+.meta span{width:24px;height:1px;background:#acb4ae}
+.meta small{display:flex;align-items:center;gap:6px;font-size:14px}
+.meta em{background:#bbc1ba;width:3px;height:3px;border-radius:50%}
+h1{font-size:clamp(32px,2.9vw,42px);font-weight:750;letter-spacing:.035em;margin-top:5px;font-family:var(--serif);line-height:1.38}
+.tabs{display:flex;gap:3px;background:#ebece6;border-radius:14px;padding:5px}
+.tabs button{color:#5b655f;font-size:15px;font-weight:530;padding:12px 19px;border-radius:10px}
+.tabs button.on,.primary{background:var(--green);color:white;font-weight:550;box-shadow:0 2px 4px #203a2720}
+.tabs button.on:hover,.primary:hover:not(:disabled){color:white;background:#163b33}
+.workspace{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(385px,1fr);gap:22px;align-items:stretch}
+.board,.panel,dialog,.course,.block{border-radius:20px;border:1px solid var(--line)}
+.board{background-color:#eeefe8;background-image:linear-gradient(#38523d0a 1px,transparent 1px),linear-gradient(90deg,#38523d0a 1px,transparent 1px);background-size:26px 26px;background-position:center;display:flex;justify-content:center;align-items:center;min-height:495px;position:relative;overflow:hidden}
+.scene{position:relative;width:100%;aspect-ratio:800/540}
+.scene>svg{width:100%;height:100%}
+.scene .drawing{filter:drop-shadow(1px 8px 5px #152d3426)}
+.toptools,.bottomtools{display:flex;align-items:center;justify-content:space-between;gap:12px;position:absolute;left:21px;right:21px;pointer-events:none;z-index:3}
+.toptools{top:19px}.bottomtools{bottom:19px}
+.toptools>*,.bottomtools>*{pointer-events:auto}
+.seg{display:inline-flex;align-items:center;background:#fffefaeb;gap:2px;border:1px solid #d7dcd2;border-radius:10px;padding:3px}
+.seg button{padding:7px 15px;font-size:14px;color:var(--muted);border-radius:7px}
+.seg button.on{color:var(--green);font-weight:600;background:#dce9df}
+.tool{padding:8px;color:#46534b;background:#fffefad9;border-radius:10px;border:1px solid #d7dcd2;min-width:37px;height:37px}
+.plain{font-size:14px;color:#4d5e56;font-weight:500;padding:6px 0}
+.swatches{display:flex;align-items:center;gap:10px;padding:5px 3px}
+.swatches button{border-radius:50%;width:24px;height:24px;position:relative;border:1px solid #0001}
+.swatches button:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent}
+.swatches .chosen:after{border-color:#26453b}
+.swatches button:hover:after{border-color:var(--hot)}
+.hot{position:absolute;transform:translate(-50%,-50%);padding:8px 17px;min-width:76px;font-size:16px;border-radius:30px;background:#fffefa;color:#263933;font-weight:560;box-shadow:0 2px 5px #34463612;border:1px solid #d0d6cc;white-space:nowrap;letter-spacing:.05em}
+.hot.on,.hot:hover:not(:disabled){background:var(--hot);color:#fff;border-color:var(--hot);box-shadow:0 3px 8px #ab452035}
+.pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%}
+.pin:after{content:"";width:10px;height:10px;border:2px solid #fff;background:#264f45;border-radius:100%;box-shadow:0 0 0 4px #ffffff4a,0 1px 3px #2b3738}
+.pin.on:after,.pin:hover:after{background:#e65e2e;box-shadow:0 0 0 6px #ed763d66,0 1px 3px #6f301f;width:13px;height:13px}
+.panel{position:relative;background:var(--paper);padding:25px 28px 24px;display:flex;flex-direction:column;min-width:0;box-shadow:0 3px 12px #30493804}
+.tutor{display:flex;align-items:center;gap:11px;color:#364d43;font-weight:600;font-size:15px}
+.face{width:41px;overflow:hidden;border-radius:50%}
+.tutor .actions{margin-left:auto;display:flex;gap:5px}
+.actions button,.x{color:#607068;padding:7px;font-size:17px;border-radius:9px}
+.actions button:hover,.x:hover{background:var(--light)}
+.actions button.saved{color:var(--hot)}.saved svg{fill:#fbddc4}
+.concept{display:flex;align-items:baseline;gap:13px;margin:21px 0 10px;line-height:1.4}
+.concept strong{font-size:28px;letter-spacing:1px}
+.concept em{font:italic 19px Georgia,serif;color:#78857b}
+.speak{font-size:16px;line-height:1.83;color:#3b4842}
+.questions{margin:20px 0 23px;border-top:1px dashed #d4d9cf;padding-top:17px}
+.hint{display:flex;align-items:center;gap:7px;font-size:14px;color:#69756d;margin-bottom:11px}
+.choice{padding:12px 14px;width:100%;justify-content:flex-start;border:1px solid #d9e0d8;border-radius:11px;background:#f7f9f4;color:#274b40;font-size:15px;line-height:1.5;gap:10px;text-align:left;font-weight:490}
+.choice+.choice{margin-top:9px}
+.choice span{flex:1}
+.choice:hover:not(:disabled){background:#f0f5ed;border-color:#86a997;color:#1c4639}
+.choice svg:last-child{margin-left:auto;width:16px}
+.bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:5px}
+.primary,.outline{border-radius:11px;padding:13px 23px;font-size:15px;min-height:46px}
+.outline{border:1px solid var(--line);background:#fffefa}
+.count{display:flex;gap:10px;align-items:center;color:var(--muted);font:14px var(--mono)}
+.count b{color:#273f36}
+.count button{padding:8px 1px;font-size:18px}
+.questionText{border-left:3px solid #d67e4a;background:#fcf3e8;padding:9px 12px;margin-bottom:13px;font-size:15px;font-weight:550}
+.more{display:flex;justify-content:flex-start;color:var(--green);font-size:15px;font-weight:600;margin-top:18px;padding:6px 0 14px}
+h2{font-size:23px;font-weight:680}
+.linehead{display:flex;align-items:center;justify-content:space-between;margin:32px 0 16px}
+.linehead h2{font-size:22px;display:flex;align-items:center;gap:12px}
+.linehead h2:before{content:"";width:4px;height:21px;border-radius:2px;background:var(--green)}
+.linehead button{color:#4b6157;font-weight:500;font-size:14px;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.course{padding:12px 11px;gap:13px;text-align:left;justify-content:flex-start;min-width:0;background:var(--paper);border-radius:14px}
+.course svg{width:34%;max-width:78px;border-radius:9px}
+.course>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.course b{font-weight:620;font-size:16px}
+.course small{font:13px var(--mono);letter-spacing:.7px;display:flex;align-items:center;gap:6px}
+.course.active,.course:hover{background:#f0f5ef;border-color:#467261;box-shadow:inset 0 0 0 .5px #467261;color:#1c473a}
+.course.active small{color:var(--green)}
+.course small svg{width:16px;color:var(--green)}
+main{padding-bottom:42px}
+dialog{background:#fffefa;color:var(--ink);width:min(540px,93vw);padding:25px;margin:auto;max-height:88vh}
+dialog::backdrop{background:#142a25a8}
+dialog .linehead{margin-top:0}
+dialog.zoom{width:min(94vw,118vh);padding:0;border:0}
+.zoom .board{min-height:0}
+.zoomcap{display:flex;padding:14px 22px;gap:20px;align-items:baseline;background:var(--paper)}
+.zoomcap b{flex-shrink:0}
+textarea{border:1px solid #b9c9be;border-radius:8px;padding:12px;width:100%;resize:vertical;min-height:170px;margin:20px 0;background:white}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);border-radius:11px;padding:10px 22px;background:#26493f;color:white;z-index:6;width:max-content;max-width:93%;pointer-events:none;font-size:15px}
+.toast:empty{display:none}
+.boardCaption{color:#52635a;font-size:14px;display:flex;align-items:center;gap:8px}
+.boardChoices{display:flex;gap:8px;justify-content:center;width:100%;flex-wrap:wrap}
+.boardChoices button{border-radius:30px;border:1px solid #ccd7cf;min-width:82px;background:var(--paper);font-size:15px;padding:9px 17px}
+.boardChoices button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.lab h2,.quiz h2{margin:17px 0 13px;font-size:23px}
+.lab .primary{margin-top:20px}
+.lab label,.checkline{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:15px;font-weight:550;margin:13px 0 7px}
+input{accent-color:var(--green)}
+input[type=range]{width:100%;margin:0;display:block}
+input[type=checkbox]{width:18px;height:18px}
+.lab output{font:15px var(--mono);color:var(--green)}
+.help{color:#42544a;font-size:15px;line-height:1.7;margin:16px 0 10px;padding:12px 15px;background:#eff3eb;border-radius:10px}
+.lab .seg{display:flex;flex-wrap:wrap;width:fit-content;margin:9px 0}
+.lab .seg button{padding:7px 11px}
+.quiz .choice{background:white;color:#38433d}
+.quiz .choice b{font-family:var(--mono);font-size:15px}
+.quiz .choice.correct{background:#e3f0e4;border-color:#549774;color:#24503e}
+.quiz .choice.wrong{background:#ffefe1;border-color:#e2a475;color:#823824}
+.quiz .bottom{flex-wrap:wrap}
+.quiz small{color:var(--green);margin-left:auto}
+.done{font-size:18px;color:var(--green);margin-top:18px;font-weight:600}
+.list{display:grid;gap:15px}
+.block{padding:22px 25px;background:var(--paper);border-radius:15px}
+.block h3{font-size:19px}
+.block p{color:#425049;margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
+.block .actions{display:flex;gap:13px;flex-wrap:wrap}
+.block .actions button{font-size:15px;color:var(--green)}
+details.block summary{cursor:pointer;font-weight:600}
+details.block summary span{margin-left:12px;color:var(--muted);font:italic 16px Georgia,serif}
+.wide{grid-template-columns:repeat(2,1fr)}
+.wide .course svg{max-width:96px}.wide .course b{font-size:18px}
+.search{display:flex;align-items:center;border:1px solid #bbc9bf;border-radius:10px;padding:10px 14px;background:#fffefa;gap:9px;width:min(420px,100%)}
+.search input{width:100%;border:none;background:transparent;min-width:0}
+.search input:focus{outline:none}.search:focus-within{outline:2px solid var(--green)}
+.link{font-weight:550;color:var(--green);padding:5px 0;font-size:15px}
+.empty{padding:40px 25px;text-align:center}
+.empty p{margin:12px auto 22px}
+.warn{text-align:center;color:#923b14;padding:7px 12px;font-size:14px;background:#fff4db}
+@media(min-width:1480px){.headline{padding:40px 0 29px}.panel{padding:30px 32px}.speak{font-size:17px}}
+@media(max-width:1190px){.wrap{width:93%}.workspace{gap:16px;grid-template-columns:minmax(0,1.65fr) minmax(350px,1fr)}.panel{padding:23px}.board{min-height:472px}.course{gap:8px;padding:9px}.course b{font-size:15px}.cards{gap:10px}.hot{font-size:15px;padding:7px 14px;min-width:70px}.tabs button{padding:10px 14px}.lab .seg button{padding:7px 10px}}
+@media(max-width:980px){nav{gap:22px;margin:0}.wrap{width:94%}.cards:not(.wide){display:flex;overflow:auto;margin-right:-3vw;padding-right:3vw;scroll-snap-type:x proximity}.course{min-width:188px;scroll-snap-align:start}.board{min-height:440px}.tabs button{font-size:14px;padding:9px;gap:5px}.headline{padding:25px 0 20px}.panel{padding:20px}.workspace{grid-template-columns:minmax(0,1.5fr) minmax(323px,1fr)}.choice{padding:10px}.hot{font-size:14px;padding:6px 10px;min-width:59px}.toptools,.bottomtools{left:14px;right:14px}.speak{line-height:1.72}.concept{margin-top:14px}.concept strong{font-size:25px}.questions{margin:14px 0;padding-top:14px}.primary,.outline{padding:11px 17px}.boardChoices button{font-size:14px;padding:8px 12px}}
+@media(max-width:800px){
+header .wrap{flex-wrap:wrap;gap:0;height:auto;padding-top:12px}nav{order:3;height:50px;width:100%;justify-content:space-around;gap:0}
+nav button{font-size:15px;gap:6px}.logo{font-size:21px}.logo svg{width:32px;height:32px}.progress i{width:22px}.progress{font-size:13px;gap:7px}
+.wrap{width:92%}.workspace{display:flex;flex-direction:column;gap:14px}.board{min-height:0}.board,.panel{border-radius:16px}
+.headline{align-items:flex-start;flex-direction:column;gap:16px}.tabs{width:100%}.tabs button{flex:1;padding:10px 5px;font-size:15px}
+h1{font-size:30px}.headline{padding:20px 0 14px}.panel{padding:22px}
+.meta,.meta b,.meta small{font-size:13px}.meta{gap:9px}.toptools{top:13px}.bottomtools{bottom:13px}
+.scene{margin:25px 0}.hot{min-width:65px}.wide{grid-template-columns:1fr}.wide .course b{font-size:16px}
+.speak{line-height:1.8}.questions{margin:18px 0}.concept{margin:13px 0 5px}
+.zoomcap{flex-direction:column;gap:6px;padding:14px 17px}
+}
+@media(max-width:560px){
+.board{padding:14px 0}.scene{margin:31px 0}.board.jacket:not(.experiment) .scene{margin:23px 0}
+.seg button{font-size:14px;padding:5px 11px}.board .seg{padding:2px}.toptools{top:10px}.bottomtools{bottom:10px}.toptools,.bottomtools{left:12px;right:12px}
+.tool{height:33px;min-width:34px}.hot{font-size:13px;padding:6px 8px;min-width:54px;letter-spacing:0}.pin:after{width:8px;height:8px}.pin.on:after{width:10px;height:10px}
+.swatches button{width:21px;height:21px}.plain{font-size:13px}.tabs button{font-size:14px}.tabs{padding:4px}
+h1{font-size:27px}.boardChoices{gap:6px}.boardChoices button{min-width:0;padding:7px 11px}.panel{padding:18px}.face{width:35px}.linehead{margin:24px 0 13px}.block{padding:17px}
+.wide .course svg{max-width:65px}.search{width:100%}.choice{padding:11px 13px}.course{min-width:174px}.meta span{width:15px}
+}
+@media(max-width:360px){.tabs svg,.progress i{display:none}nav button{font-size:14px}.hot{padding:5px;min-width:44px}.boardChoices button{padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><button class="logo" data-go="room"></button><nav></nav><button class="progress" data-go="map"></button></div></header>
+<div id="warn" class="warn" hidden>浏览器不允许本地存储，本次学习记录只能保留到关闭网页。</div>
+<main class="wrap"></main>
+<dialog aria-label="课堂工具"></dialog>
+<div class="toast" role="status"></div>
+<script>
+/*ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const icons={"book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","clock-3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","square-pen":"<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>","bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>"}
+const lessons=[
+{unit:'服装基础',title:'拆解一件牛仔夹克',min:6,lab:'设计你的夹克',steps:[
+['翻领','Collar','先看脖子两侧翻下来的两片布。它们在胸前围出一个 V 形，把视线引向脸部。牛仔布挺括，领尖的轮廓就很清晰。','领子大小会影响脸型吗？','把领尖想成脸旁的一对参照物。宽领会占去更多肩部空间，有时能衬得脸小，实际还取决于领口开度和肩宽。试着对镜扣上、解开第一颗扣子，观察下巴周围的留白。','试衣时怎么看领子做得好不好？','先自然扣好，看左右领尖是否对称、领面有没有起泡。再转头、低头，感受后领会不会顶脖子。造型刻意不对称的款式可以跳过第一项。'],
+['肩线','Shoulder seam','肩线是前后衣片在肩上的接缝。沿它向外，和袖子相接的位置就是肩点。肩点比自然肩端更靠外时，袖子会从更低的位置垂下来。','落肩一定是买大了吗？','落肩可能来自制版。对比同一个尺码的合肩款和落肩款，后者常把一部分袖长分给肩部。把两件的后颈中点到袖口距离也量一量。','肩膀合不合适，怎么试？','穿上常搭的内层，先放松站立，再双臂前伸做抱人动作。前伸时如果背部绷紧或勒腋下，还要检查背宽与袖窿，单看肩线判断不了。'],
+['胸袋','Chest pocket','这两只贴袋缝在衣身外面。袋盖和扣子能帮你留住小物件，成对的明线和横向袋盖也让视线停在上半身。','去掉胸袋会怎样？','进入动手实验，关掉胸袋再打开。横向的线条减少后，门襟和两侧的纵向分割会更显眼。你也可以看看哪一种更适合想穿在里面的图案 T 恤。','怎么判断口袋是否实用？','解开袋盖，确认有真实的袋身。再检查开口宽度、袋深和两个上角是否加固。试装常带的东西，看看会不会把前胸坠出折痕。'],
+['门襟','Placket','沿着前胸正中的一排扣子往下看。衣服开口处用来安装纽扣、扣眼或拉链的这段结构叫门襟。这里通常会叠层或加固，承受反复开合的拉力。','扣好以后出现横纹说明什么？','先把内搭整理平。若扣子两边持续出现放射状拉纹，扣间还会张口，可能是胸围余量不足。换大一档复试，再看肩和衣长有没有跟着变得过大。','金属扣比普通纽扣好吗？','牛仔夹克常用金属工字扣，扣面和底钉夹住面料。试试开合是否顺手，检查底钉周围有没有破损。不同材料各有用途，重量也不能直接说明牢固程度。'],
+['袖口','Cuff','袖子末端这圈加宽的布条收住袖筒，扣子让手能穿过去。对厚牛仔布来说，袖口大小还会影响挽袖后的厚度。','袖长应该落在哪里？','先自然垂手，拿腕骨附近作参照。伸手握住想象中的车把，看看袖口退到哪里。通勤、骑行和叠穿的需要不同，活动时的舒适度更有用。','为什么有些袖口特别容易磨白？','摩擦会让表层靛蓝逐渐脱落，露出更浅的纱线内部。桌沿常接触的凸起缝边通常变化更早。颜色变浅与纱线已经磨断是两件事。'],
+['下摆','Hem','看衣服最下方的一圈横带。这件夹克用独立的腰头收住衣身，形成清楚的横向边界。它落在腰、胯还是臀部，会改变上下身的视觉比例。','想让腿看起来长一点呢？','先让裤腰露出来，再比较夹克下摆在裤腰附近和盖住胯部时的效果。上下装色差大时，分界会更明显。短款也要试坐，避免腰后空得太多。','下摆两侧的小扣子有什么用？','切到背面，找找腰头两边的调节袢。它能小幅收紧下摆，改变夹克的轮廓。即使调紧了下摆，肩宽和胸围也依旧不变。'],
+['后过肩','Back yoke','肩胛骨上方横跨后背的一整片布叫后过肩。这件的接缝向中心下沉，形成浅 V 形。','为什么要把后背分成两片？','过肩让肩部和下方衣身可以分别处理形状、拼缝或褶量，有些款式还会用双层结构加强肩部。','每件外套都有吗？','没有。你也会见到整片后背、后中分缝，或让袖片延伸到领口的插肩结构。'],
+['分割线','Panel seam','后背的两条斜缝把面料分成几片。纸样师可以借助拼接时的曲线和角度，控制背部到腰部的宽度变化。','两条线就代表收腰吗？','分割也可能只起装饰作用。平铺量一下腋下、腰部和下摆三个位置的宽度，再看穿上后的轮廓。','怎么分辨拼接和装饰线？','翻到反面，检查线迹下面是否有两片布的接缝和缝份。只在一块布上车线，也能制造类似的视觉效果。'],
+['调节袢','Waist tab','下摆侧后方的短布带叫调节袢。把扣眼扣到更靠中间的纽扣上，能把两侧布料收拢一点。','穿毛衣时怎么调？','先放到较松的一档，穿好毛衣再扣门襟，坐下来看看下摆有没有卡在腰上。','能用它解决衣服过大吗？','它只改变下摆围度。如果后背、袖长也偏大，换尺码或换版型通常更有效。']
+],quiz:[
+['抱臂时背部明显绷紧，最值得先做什么？',['把袖口卷高','检查背宽和袖窿，换一件复试','把下摆调得更紧'],1,'手臂向前时，背部需要足够的活动空间。袖口和腰头解决的是别处的问题。'],
+['夹克不换尺码，只想把下摆收一点，该找哪里？',['后腰的调节袢','肩线','胸袋盖'],0,'调节袢可改变下摆围度。试着转到背面，在腰头两端找找它。']]},
+{unit:'面料科学',title:'同样是棉，为什么手感不同？',min:5,lab:'放大织物结构',steps:[
+['纤维','Fiber','棉是纤维的名字。两件衣服都写 100% 棉，只能说明标注范围内的纤维成分相同。纤维长度、纺纱和织造方式仍可能不同。','涤纶一定比棉差吗？','棉的吸湿性较好，涤纶纤维吸水少、易干。需要频繁出汗后快速干燥时，合适结构的涤纶织物可能更适用。','混纺有什么用？','不同纤维可以互补。例如棉配少量氨纶常用来增加伸展和回弹。弹力能维持多久，还要看纱线、组织与使用方式。'],
+['纱线','Yarn','棉纤维经整理、牵伸、加捻成为纱线。把多根单纱并合再加捻，可以得到股线。纱线粗细和捻度都会影响触感。','支数越高越好？','在英制棉纱支数体系中，单纱支数越高通常越细。比较时先看单位和股数。轻薄衬衫和耐磨帆布需要的纱并不一样。','克重能代表厚度吗？','常说的克重通常指每平方米织物的质量，单位是 g/m²。起绒或蓬松结构会改变厚度，同克重的布也可以一厚一薄。'],
+['织物','Fabric','经纬纱交织形成机织物，纱线成圈串套形成针织物。平纹衬衫、斜纹牛仔布和针织 T 恤都可以用棉做。','为什么 T 恤能横向拉开？','常见纬平针织物的线圈可以改变形状，横向往往容易拉开。能拉开多少、松手能否回去，还与纱线与整理有关。','牛仔布为什么有斜纹？','经纬交织点逐行偏移，形成连续的斜向纹路。常见靛蓝经面牛仔布正面蓝色占多，反面会露出更多浅色纬纱。']
+],quiz:[['两件上衣都标 100% 棉，能确定什么？',['手感一样','厚度相同','标注范围内纤维成分相同'],2,'纤维成分相同，纱线、织物和后整理依然有很多选择。'],['想找能看到线圈串套的样本，先看哪件？',['针织 T 恤','平纹衬衫','机织牛仔裤'],0,'针织物依靠线圈串套成形，平纹和常见机织斜纹靠经纬交织。']]},
+{unit:'版型与剪裁',title:'合身和宽松，差在哪几厘米？',min:5,lab:'调整 T 恤纸样',steps:[
+['肩宽','Shoulder width','平铺衣服，量左右肩点之间的距离。常规装袖的肩点往往靠近身体肩端，落肩款会把它往外移。','肩宽怎么选？','找一件喜欢的同类上衣，量肩宽，再量后领中点到袖口的距离。跨版型比较时，后一个数也很重要。','插肩袖怎么看？','插肩袖的拼缝从领口斜向腋下，找不到同样的肩点。可以直接对比后领中点沿肩袖到袖口的连肩袖长。'],
+['胸围松量','Ease','用成衣胸围减去人体净胸围，就得到胸围松量。平铺半胸宽 54 cm 的对称直身 T 恤，成衣胸围约为 108 cm。','松量大就更好活动吗？','不一定。袖窿过低时抬手反而可能把整件衣服带起来。松量、袖窿、弹性和穿着场景要一起看。','贴身衣服能比身体小吗？','有弹性的贴身针织衫可以用负松量，靠织物伸展贴合身体。无弹外套通常需要空间来容纳内搭和动作。'],
+['衣长','Body length','这里从肩颈交点量到下摆。网店有时用后中长，起点不同会带来偏差。对照尺码表前，先看测量示意。','想宽松又不想衣长增加呢？','同款加大一码时多个尺寸可能一起变大。可试短宽版，保留足够半胸宽并缩短衣身。','短款适合什么裤子？','先对比不同腰高的裤子。短款配较高的裤腰容易形成连续覆盖，抬手时还要检查腰腹的露出程度。']
+],quiz:[['净胸围 94 cm，成衣半胸宽 54 cm，胸围松量约多少？',['40 cm','14 cm','7 cm'],1,'成衣胸围约 108 cm，减去净胸围 94 cm，松量约 14 cm。'],['喜欢现在的胸宽，只觉得衣服过长，优先试什么？',['同款加大一码','只看肩宽','半胸宽相近的短款'],2,'选两个独立的测量值，可以更准确地保留你喜欢的部分。']]},
+{unit:'工艺与品质',title:'沿一条缝线看做工',min:4,lab:'比较针距和缝份',steps:[
+['明线','Topstitching','衣服表面可见的缝线叫明线。牛仔夹克常用撞色双排明线固定缝份，也借它勾出轮廓。','针脚越密越结实吗？','针距太小可能在薄脆或涂层材料上造成连续针孔。要把针距、针号、线和面料放在一起判断。','新手先看哪里？','沿一圈领口看线到布边的距离，再找跳针、起皱或断线。转角处最容易看出处理是否稳定。'],
+['缝份','Seam allowance','缝合线与裁片毛边之间留出的布料叫缝份。翻到衣服里面看，就能分辨缝份宽度和边缘处理。','为什么要包缝？','机织布的裁边可能散纱，包缝用线圈包住边缘。包边、来去缝等也能处理毛边。','缝份越大越好吗？','宽缝份有时便于放量修改，但厚面料叠起来也更臃肿。还要看缝位、受力和工艺。'],
+['加固','Reinforcement','口袋两端、裤袢根部等受力点常有短而密的加固线，叫套结，也俗称打枣。它把集中在一点的拉力分散开。','可以用铆钉代替吗？','某些厚牛仔裤的袋角会用铆钉加固。轻薄面料可能经不起硬件的重量和冲孔。','能看到线头就要退吗？','分清可剪掉的多余线尾和已经松开的线迹。若拉动时接缝张开、出现连续脱线，应先联系商家。']
+],quiz:[['最该优先检查加固的位置？',['口袋开口的两端','无拼缝的衣身中部','印花中心'],0,'手频繁进出口袋时，开口两端承受集中拉力。'],['看到特别密的线迹，可以直接断言质量好吗？',['可以','还要看面料与针线是否匹配','只要是双线就行'],1,'针迹过密也可能损伤面料。先看是否跳针、起皱或开裂。']]},
+{unit:'色彩与搭配',title:'用颜色改变一套衣服的重心',min:5,lab:'给上下装配色',steps:[
+['色相','Hue','红、黄、蓝等颜色的类别叫色相。先固定长裤，只替换上衣的色相，观察视线是停在上半身还是扫过全身。','同色系怎么穿出层次？','可以保留接近的色相，让上下装明暗不同，再用针织与光滑棉布的纹理拉开距离。','蓝和橙为什么很醒目？','它们在常见的绘画色轮上大致相对。大面积使用高饱和的蓝橙时对比很强，可以把其中一种缩小到配件。'],
+['明度','Lightness','明度描述看上去有多亮或多暗。上浅下深或上深下浅时，腰部的明暗分界通常更明显。','怎么看清明暗？','试试实验里的灰度查看。去掉色彩后如果两块仍能明显区分，明暗对比就在发挥作用。','一身黑怎么穿？','试试哑光棉、细针织和略有光泽的皮革。真实光照下反光有差别，轮廓就更容易分辨。'],
+['饱和度','Saturation','鲜橙和灰橙带来的感觉不同。饱和度降低时，颜色趋近灰色，和大面积中性色更容易融合。','怕颜色太跳怎么办？','先保留喜欢的色相，降低饱和度，或把鲜色从整件外套缩到袜子、领口等小面积。','能从屏幕确定是否显气色吗？','屏幕、相机白平衡和环境光都会改变观感。把面料靠近脸，在相同自然光下比较更可靠。']
+],quiz:[['想单独看明暗分界，哪种方法更直接？',['换不同模特','开启灰度查看','只看色名'],1,'灰度能帮助你暂时把注意力放在明暗关系上。'],['喜欢橙色但觉得整件上衣太抢眼，可以怎样试？',['把饱和度降一点','只换一件同色同面积的','把饱和度拉满'],0,'降低饱和度或缩小鲜色面积，都值得试一试。']]},
+{unit:'风格与历史',title:'看懂工装、学院和运动风',min:5,lab:'混搭两种风格',steps:[
+['工装','Workwear','耐磨布料、外贴袋和受力处的加固都能在劳动服里找到功能来源。今天即使不装工具，贴袋与对比明线仍能传达工装感。','工装一定很宽大吗？','不同工种要求不同。为行动留余量是一个方向，避免宽松布料卷进设备也是现实需求。','日常怎么借用？','先保留一件有贴袋的夹克，搭简单长裤。观察拿掉口袋时，风格信号还剩多少。'],
+['学院','Ivy style','美国东北部校园穿着和运动传统影响了 Ivy 风格。纽扣领衬衫、针织衫、卡其裤与乐福鞋都是常见线索。','牛津纺和纽扣领是一回事吗？','牛津纺描述织物组织，纽扣领描述领尖用扣子固定的结构。它们经常一起出现，也可以分开。','怎样减弱正式感？','试着把衬衫下摆放出，或把皮鞋换成帆布鞋。一次只替换一件，更容易看出效果。'],
+['运动','Sportswear','卫衣、束口裤和运动鞋把训练场景的活动需求带进日常穿着。罗纹收口、弹力腰和拼色条纹是常见线索。','运动风就能穿去训练吗？','日常运动风强调造型。真实训练还要检查排汗、摩擦位置、动作范围和鞋子的支撑需求。','怎么和工装混搭？','保留运动感的束口裤，上身换牛仔夹克。让两件单品共享一个深色，先把色彩变量减少。']
+],quiz:[['哪组细节更容易传达工装感？',['贴袋与袋角加固','领尖纽扣和领带','跑鞋网面与反光条'],0,'工具收纳和耐用需求留下了这些结构特征。'],['牛津纺纽扣领衬衫里的“纽扣领”指什么？',['纤维成分','织物克重','领尖的固定方式'],2,'把材料、结构和风格分开描述，判断会更准确。']]},
+{unit:'单品分类',title:'给衣橱里的单品分分类',min:4,lab:'搭出一套叠穿',steps:[
+['贴身层','Base layer','先按穿着功能分类。靠近皮肤的一层主要影响触感和汗液管理。T 恤、背心、保暖内衣都可能承担这个角色。','夏天单穿也算吗？','算。这里按穿着位置来分，一件 T 恤可以同时是贴身层和最外面可见的一层。','买贴身层要看什么？','摸一下领标和腋下缝边，试穿时抬手，留意皮肤和缝线有没有明显摩擦。'],
+['中间层','Mid layer','夹在内外之间的衣物可以保暖、调节厚度，也能通过露出领口和下摆丰富层次。衬衫、针织衫或抓绒衣都可能放在这里。','衬衫能当外套吗？','天气合适时可以。厚实的衬衫式外套常有较大的袖窿与胸围，方便里面再穿一件。','为什么叠穿勒手臂？','检查内层袖筒是否在腋下堆起来，再看外套上臂围够不够。只有胸围宽松并不能保证袖子有空间。'],
+['外层','Outer layer','夹克、大衣、风衣和壳衣常作为最外层。先决定要挡风、遮雨、保暖，还是只想改变轮廓，再挑相应款式。','牛仔夹克能防雨吗？','常规棉牛仔布会吸水。需要持续防雨时，查看防水材料、接缝压胶、门襟和帽兜等具体结构。','需要凑齐三层吗？','按气温和活动随时增减。室内外温差大时，穿脱方便往往比硬凑三件更实用。']
+],quiz:[['一件法兰绒衬衫属于哪一层？',['只能是外层','取决于穿着位置和用途','只能是贴身层'],1,'同一品类可以在不同组合里承担不同任务。'],['外套叠穿时上臂紧，最直接查哪里？',['口袋深度','裤腰','内层堆积和外套袖筒空间'],2,'把内搭一起带去试衣，检查手臂能否顺利前伸。']]},
+{unit:'品牌与价格',title:'一件衣服，钱花在了哪里？',min:6,lab:'算一算单次穿着成本',steps:[
+['品牌定位','Positioning','先把品牌拆成具体系列来看。优衣库的 AIRism 是功能内衣及服装系列，Levi’s 501 是有特定历史的牛仔裤款型。品牌名只能帮你缩小搜索范围。','同品牌都值得买吗？','系列、年份和款号之间，面料与版型都可能变化。保存穿得好的具体款号、尺码和实测数据，更容易再次找到合适的衣服。','怎样横向比较品牌？','拿同场景、同品类、相近厚度的具体款做比较。先遮住商标和标价，对照版型、面料、做工与售后，再揭开价格。'],
+['零售价格','Retail price','材料、加工、设计、渠道、库存风险和品牌定位都会影响定价。三件都写着纯棉的白 T，单看标价无法还原各自的生产成本。','打五折就是划算吗？','比较同款近期实际到手价和替代品，再想没有折扣时你会不会愿意试穿。原价标签本身不会让使用价值增加。','设计溢价值得吗？','拿掉商标，再看你是否仍然喜欢它的比例、印花或文化含义。把这部分预算和对耐穿程度的期待分开。'],
+['单次成本','Cost per wear','把买入价与预计养护费相加，再除以预计穿着次数，得到一个便于比较的数字。次数是估计值，最值得反复调整。','穿几次怎么估？','先看过去一个月同类单品实际穿了几次，再考虑季节长度和轮换件数。可以分别算保守与乐观两种情况。','算得低就应该买吗？','还要通过总预算、舒适度和使用场景这几关。如果衣柜里已经有能满足需求的一件，继续穿它也是选项。']
+],quiz:[['买入 600 元，累计养护 60 元，穿 30 次，每次多少？',['20 元','22 元','30 元'],1,'用 660 元除以 30，结果为 22 元。'],['两件 T 恤都写纯棉，标价差十倍，能确定什么？',['贵的一定更耐穿','便宜的一定缩水','还需比较具体材料、做工和使用体验'],2,'标价包含多种因素，不能反推某一项物理性能。']]},
+{unit:'选购实战',title:'对着尺码表，选对一件上衣',min:5,lab:'匹配你的参考尺寸',steps:[
+['确定需求','Occasion','先说清穿去哪里、里面穿什么、需要做哪些动作。比如坐办公室、内搭薄 T 恤、需要伸手够高处的文件。','衣服看着好看就够了吗？','喜欢是很好的起点。再试着说出两件能配它的现有单品，想一想这周哪一天会真的穿上它。','买前怎么控制预算？','把总价、必要改衣和预计清洗费都算进去。若超过可用预算，先保留款号与尺寸，比较替代款。'],
+['对照尺寸','Measurements','把常穿且合身的同类衣服平铺，量半胸宽、肩宽和衣长。对比商家的成衣尺寸，注意半围和整围，以及衣长起点。','只有身高体重怎么办？','它们不能说明肩背宽度、躯干长度和偏好松量。优先找成衣测量图，或用可退换的试穿补足信息。','两个尺码中间怎么选？','明确一个不能妥协的尺寸。例如胸部空间必须够，再看增加的衣长是否接受。如果两件都不舒服，换版型。'],
+['动态试穿','Fitting','扣好门襟后做三件事。抬手、抱臂、坐下。观察下摆移动、后背拉纹和腰腹压迫，最后自然站立看能否恢复。','在店里怎么比较更准？','带同一件内搭，固定镜子、光线和拍摄距离。一次只换一件或一个码，比较正面、侧面与背面。','到货后先洗吗？','先按商家退换要求检查瑕疵、试穿和复量，保留标签。决定留下后再按洗标清洗。']
+],quiz:[['参考衣半胸宽 53 cm，商品标成衣胸围 106 cm，口径一致时两者如何？',['约相同','相差 53 cm','相差一倍'],0,'半胸宽乘二后再和成衣整围比较。'],['两码都能穿，大码太长，小码抱臂勒，怎么办？',['忍一忍','试一款胸宽足够且更短的版型','只看模特尺码'],1,'两个尺寸都重要时，改变版型比继续纠结同款尺码更有效。']]},
+{unit:'洗护与收纳',title:'看懂衣标上的洗护符号',min:4,lab:'练习读洗标',steps:[
+['水洗','Washing','水盆里的数字是允许的最高洗涤温度，单位为摄氏度。盆下一条横线表示需要缓和程序，两条表示非常缓和。','标 40 就必须用 40 度吗？','40 是上限。在满足其他护理条件和清洁需求时，可以选择更低温度。','水盆被打叉怎么办？','表示不可水洗。继续看专业护理符号和文字说明，确认许可方式。不要自行改用手洗。'],
+['漂白','Bleaching','空三角表示允许漂白，三角形内有两条斜线时只允许氧系或非氯漂白，三角被打叉表示不可漂白。','白衣服就可以用含氯漂白剂吗？','先看洗标。即便是白衣，弹性纤维、缝线和装饰也可能受损。清洁用品应按照产品说明单独使用。','氧系漂白也算漂白吗？','算。不可漂白时也应避开含漂白成分的去渍产品，先读成分和使用说明。'],
+['滚筒干燥','Tumble drying','方框里的圆圈代表滚筒干燥。一个点表示低温，两个点表示常规温度，打叉表示不可滚筒干燥。','不可滚筒干燥就要平摊吗？','还要看自然干燥符号或文字。有些衣服应悬挂，有些湿重的针织衫适合平摊。','能不能用暖气片代替？','直接接触高温可能让局部过热，尤其是弹性纤维和涂层。按整件衣服的护理要求干燥更稳妥。']
+],quiz:[['水盆里有 30，盆下有一条线，表示什么？',['浸泡 30 分钟','最高 30℃，用缓和程序','只能干洗'],1,'数字表示最高水温，下划线提示程序强度。'],['方框里的圆圈被打叉，能确定什么？',['不可水洗','不可熨烫','不可滚筒干燥'],2,'这是滚筒干燥符号。自然干燥方式还要继续读标签。']]}
+]
+
+const ink='#213345'
+const path=(d,fill='none',extra='')=>'<path d="'+d+'" fill="'+fill+'" '+extra+'/>'
+const group=(s,t='',extra='')=>'<g transform="'+t+'" '+extra+'>'+s+'</g>'
+const mirror=s=>s+group(s,'translate(500 0) scale(-1 1)')
+const svg=(s,v='0 0 500 480',attrs='')=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+v+'" '+attrs+'>'+s+'</svg>'
+const label=(x,y,t,size=16,col='#33453f',align='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" text-anchor="'+align+'">'+t+'</text>'
+const line=(d,stroke=ink,width=1,other='')=>path(d,'none','stroke="'+stroke+'" stroke-width="'+width+'" '+other)
+const rect=(x,y,w,h,r,fill,ext='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+ext+'/>'
+const grad=(id,c,vert=false)=>'<linearGradient id="'+id+'" '+(vert?'x2="0" y2="1"':'')+'>'+c.map((s,i)=>'<stop offset="'+(100*i/(c.length-1))+'%" stop-color="'+s+'"/>').join('')+'</linearGradient>'
+const tones=[['#254364','#47729b','#7297b4','#9db4c7','#172f4e'],['#557b90','#8fb2c7','#b7d0de','#d2e0e7','#284963'],['#66341e','#a95c32','#c6824d','#d9a277','#472818'],['#253a32','#526452','#8a9776','#a7ae8e','#162b22']]
+const dyeNames=['靛蓝','水洗蓝','焦糖棕','橄榄绿']
+function jacket(id,{back=false,dye=0,pocket=true,top=true,crop=0,width=1}={}){
+ const [dark,mid,lit,shine,edge]=tones[dye]
+ const fill=k=>'url(#'+id+k+')'
+ const def='<defs>'+grad(id+'body',[dark,mid,mid,lit,mid,mid,dark])+grad(id+'arm',[dark,mid,lit,mid,dark,edge])+grad(id+'panel',[mid,lit,mid,mid],true)+grad(id+'collar',[lit,mid,mid,dark],true)+grad(id+'belt',[dark,mid,mid,dark],true)+grad(id+'brass',['#ffe5ad','#a77950','#fff2c9','#a76c3f'],true)+
+ '<pattern id="'+id+'twill" width="3" height="3" patternUnits="userSpaceOnUse">'+line('M-1 1L1-1M0 3L3 0M2 4L4 2','#fff',.7,'opacity=".27"')+line('M0 2L2 0M2 3L3 2','#172238',.6,'opacity=".34"')+'</pattern></defs>'
+ const fabric=(d,k='body',w=1.45)=>path(d,fill(k),'stroke="'+edge+'" stroke-width="'+w+'"')+path(d,fill('twill'))
+ const seam=(d,w=.9)=>line(d,top?'#ffd996':lit,w,'stroke-dasharray="3 1.7" opacity=".92"')
+ const light=(d,w=1.55,o=.62)=>line(d,shine,w,'opacity="'+o+'"')
+ const wash=(d,o=.36)=>path(d,shine,'opacity="'+o+'"')
+ const shade=(d,o=.38)=>path(d,edge,'opacity="'+o+'"')
+ const stud=(x,y,r=5.7)=>'<g transform="translate('+x+' '+y+')"><circle cy="1.4" r="'+(r+.85)+'" fill="'+edge+'" opacity=".74"/><circle r="'+r+'" stroke="#503e31" stroke-width=".9" fill="'+fill('brass')+'"/><circle r="'+(r-1.8)+'" stroke="#765336" stroke-width=".95" fill="none"/><circle r="1.9" fill="#b1875e"/>'+line('M-3-3Q0-5 3-3','#ffeec6',1)+'</g>'
+ const sleeve=fabric('M98 70 Q86 72 79 89 C67 116 61 148 55 174 Q49 198 41 224 L40 238 Q33 247 36 259 Q29 268 31 281 C24 319 16 360 17 375 Q13 383 16 391 L13 401 Q16 412 22 416 L70 429 Q79 426 81 409 L83 391 Q90 350 96 309 L98 286 Q106 272 102 266 L115 185 Z','arm')+
+ shade('M97 80 Q79 101 81 173 L67 217 L75 207 Q61 246 52 252 Q76 248 81 236 Q73 254 40 265 L69 263 Q42 283 41 307 L61 284 L40 365 L58 332 Q54 378 35 391 L60 381 L42 412 L68 426 L91 310 L102 264 L111 168 Z')+
+ wash('M83 88 Q60 142 54 196 L37 251 L55 235 Q68 157 83 88M48 259Q61 251 69 239 L39 253 L35 258 Z M38 279 Q22 334 23 371 Q33 331 36 311 L52 274 Z M22 391 L57 383 L28 399 L40 396 L30 411 L18 401Z')+
+ shade('M35 259 Q65 262 90 248 Q63 261 43 263 Z M31 281 Q62 261 90 271 L62 270 Z M15 392 Q48 396 71 355 Q53 398 15 392 M15 400 L50 395 L17 404Z',.62)+
+ light('M79 95 C64 141 61 182 43 231 M41 241 L60 231 M32 275 Q57 261 77 264 M20 364 L27 311 M22 391 Q40 393 60 375 M31 402 L54 393')+
+ line('M89 80 Q72 137 50 231 L45 250 M41 274 Q21 374 26 386 L24 412',dark,1.5)+seam('M92 80 Q76 134 53 231 L48 248 M44 275 Q25 374 29 385 L27 412 M67 420 L75 380 L80 343')+
+ fabric('M16 407 Q40 416 73 421 L68 455 Q61 459 10 442 Q9 438 16 407Z','panel')+
+ seam('M18 412 Q38 419 68 425 L64 451 Q37 445 14 438L18 412')+light('M18 409 L70 423')+stud(55,437,5)
+ const neck=fabric('M167 50 L188 20 Q248 1 312 20 L332 50 L278 104 L222 104 Z','belt')+
+ shade('M177 38 Q250 10 323 38 L277 93 L221 92Z',.83)+seam('M190 24 Q250 9 310 24')+
+ rect(228,35,44,22,2,'#d4a976','stroke="#714429"')+rect(231,38,38,16,1,'none','stroke="#8c5c3c" stroke-dasharray="2 1" stroke-width=".7"')+line('M239 48L245 42L251 48L255 45L261 49','#73472e',1.7)
+ const y=408-crop
+ const body=fabric('M97 71 L180 42 L250 84 L320 42 L403 71 Q391 136 394 182 C402 232 392 297 400 '+y+' Q250 '+(y+21)+' 100 '+y+' C108 297 98 232 106 182 Q109 136 97 71 Z')+
+ mirror(shade('M98 72 Q119 100 125 152 L148 183 L123 173 Q114 201 132 215 L157 223 L114 218 L123 274 L109 255 L110 344 L124 309 L112 382 L146 370 L105 406 L103 203 L107 157 Z',.44)+
+ wash('M119 211 L164 232 L119 221 L138 263 L116 247 Z M135 225 L170 237 L138 241 L145 291 Z M132 347 Q160 335 187 248 L175 335 L147 366 Z M211 226 L227 224 L218 344 L213 307 L198 378Z',.27)+
+ shade('M129 328 L114 397 L144 381 L132 403 L160 411 L121 410 L102 405 Z M173 398 Q206 375 228 310 L204 382 L232 362 L219 413 L172 410 L197 392Z',.36)+
+ light('M115 182 Q139 210 161 214 M120 230 L145 249 M139 343 Q165 328 175 294 M200 383 Q223 343 220 302 M139 392 L164 380',1.45,.53))
+ const shoulder=mirror(fabric('M98 71 L176 42 L250 82 L250 125 Q169 118 108 113 Q105 89 98 71Z','panel')+
+ shade('M100 74 L157 58 L197 58 L132 82 L117 101 Z M107 108 L178 116 L109 97 Z')+
+ light('M101 74 L166 51 M110 115 L231 125')+
+ seam('M101 75 L177 48 M105 80 L177 54 M110 106 Q167 110 248 118 M110 110 Q167 114 248 122')+
+ line('M97 72 C110 120 99 155 107 188 Q115 198 123 201',edge,2.5)+
+ light('M100 74 C115 115 103 151 111 189')+seam('M104 75 C118 127 104 150 114 189 M108 75 C122 127 108 149 118 187'))
+ const belt=group(fabric('M100 0 Q250 14 400 0 L402 34 Q250 50 98 34 Z','belt')+
+ mirror(light('M102 1 Q184 9 250 8 M101 32 Q188 39 250 39')+seam('M104 4 Q181 11 250 11 M103 30 Q184 38 250 38'))+
+ (back?mirror(fabric('M98 3 L157 9 L171 22 L156 34 L98 30Z','panel')+seam('M101 7 L155 13 L165 22 L154 30 L101 26')+stud(151,21)+stud(130,20)):''),'translate(0 '+y+')')
+ const panel=mirror(fabric('M125 118 Q160 121 219 126 Q196 255 187 '+(y+6)+' L163 '+(y+4)+' Q152 258 125 118Z','panel',1)+
+ shade('M129 119 L140 120 Q169 240 170 396 Z M202 124 L217 125 L187 408 L184 330Z',.42)+
+ seam('M130 121 Q157 257 167 '+(y+3)+' M134 121 Q161 257 171 '+(y+3)+' M215 126 Q193 263 183 '+(y+5)+' M211 126 Q189 263 179 '+(y+4))+
+ light('M136 124 Q164 246 174 '+y+' M209 127 Q190 263 177 '+y,1.3)+
+ group(fabric('M146 260 L157 262 L130 365 L118 361Z','belt',1)+line('M148 265L123 358',edge,3)+seam('M154 265L128 361 M144 266L119 360')+light('M156 266L130 359'),'translate(0 '+(-crop*.56)+')'))
+ const chest=mirror(shade('M125 131 L226 138 L214 217 L179 239 L137 216Z',.6)+
+ fabric('M123 123 L222 130 L212 211 L173 231 L134 209Z','panel')+
+ wash('M135 155 L209 154 L201 195 L171 219 L146 207Z',.23)+
+ seam('M127 128 L138 207 L173 226 L208 208 L218 132 M132 130 L142 203 L173 221 L204 205 L213 133')+
+ light('M128 134 L136 207 L173 229 L210 209')+shade('M125 130 L222 133 L218 161 L172 186 L130 153 Z',.61)+
+ fabric('M122 118 L224 125 L221 149 L174 174 L125 143 Z','panel')+
+ light('M125 120 L220 127 M129 143 L174 170 L218 149')+seam('M125 122 L220 128 L217 146 L174 169 L129 141Z M129 126 L216 132')+
+ line('M173 141L173 157',edge,2)+stud(173,150,6.5))
+ const front=panel+(pocket?chest:'')+
+ shade('M227 82 L279 81 L275 '+(y+40)+' L229 '+(y+40)+'Z',.5)+
+ fabric('M230 83 L270 83 L269 '+(y+40)+' L231 '+(y+40)+' Z','panel')+
+ seam('M235 97 L236 '+(y+35)+' M265 97 L264 '+(y+35))+
+ light('M232 98 L233 '+(y+31)+' M267 97 L266 '+(y+35))+
+ Array.from({length:6},(_,i)=>group(line('M-9 0H10',edge,2.2)+stud(0,0,6.8),'translate(250 '+(89+(y-64)*i/5)+')')).join('')
+ const rear=mirror(line('M146 113 Q180 223 198 '+(y+6),edge,2)+light('M149 113 Q183 223 201 '+(y+6))+seam('M141 113 Q175 223 193 '+(y+6)+' M150 113 Q184 223 202 '+(y+6)))+
+ fabric('M98 71 L183 37 L317 37 L402 71 L393 113 L250 148 L107 113 Z','panel')+seam('M110 109 L250 144 L390 109 M111 104 L250 139 L389 104')+
+ fabric('M180 25 Q250 2 320 25 L336 74 Q250 53 164 74Z','collar')+seam('M183 28 Q250 7 317 28 L331 69 Q250 49 169 69Z')
+ const collar=mirror(shade('M187 26 L146 110 L151 118 L250 89Z',.77)+
+ fabric('M188 20 Q203 58 248 81 L149 111 Q155 81 169 47 Z','collar')+
+ wash('M187 24 Q200 63 236 79 L188 59 L156 99 L174 46Z')+
+ seam('M188 29 Q204 62 239 80 L154 105 Q161 76 173 48Z')+light('M188 24 L171 48 L151 107 M192 32 Q202 58 242 79'))
+ return def+group(mirror(group(sleeve,'translate('+((1-width)*150)+' 0)'))+group((back?'':neck)+body+shoulder+belt+(back?rear:front+collar),'translate('+((1-width)*250)+' 0) scale('+width+' 1)'),'','stroke-linecap="round" stroke-linejoin="round"')
+}
+const teacher=svg(`<circle cx="30" cy="30" r="30" fill="#f8d9ad"/>
+<g stroke="#342e27" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">
+<path fill="#34362f" d="M11 40Q14 33 13 25Q10 9 27 8Q42 5 46 18Q49 23 46 31Q46 38 49 40Q28 50 11 40Z"/>
+<path fill="#f49a56" d="M9 60Q9 48 25 44L36 43Q51 47 53 60Z"/>
+<path fill="#ffddb9" d="M25 39V47Q32 54 36 46L35 38"/>
+<path fill="#ffdfbb" d="M19 24Q27 23 33 15Q37 22 43 21L43 30Q40 43 30 43Q20 41 19 35C11 34 12 24 19 29Z"/>
+<path d="M19 32L16 30M33 29l1 3h-2M29 36q3 3 6 0M20 54l-1 6M44 54l1 6" fill="none"/>
+<circle cx="26" cy="28" r="5.5" fill="none"/><circle cx="39" cy="28" r="5.5" fill="none"/><path d="M19 27l2 1M32 28h2"/>
+<path d="M26 27v2M39 27v2" stroke-width="2.3"/>
+<path d="M18 46L24 44L31 50L25 55ZM31 50L37 44L43 46L37 55Z" fill="#fffcec"/></g>`,'0 0 60 60')
+const brand=svg(`<g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.6 8a4.5 4.5 0 1 1 6 4.2Q21 13 21 16L4 26Q1 28 4 31H38Q41 28 38 26L21 16"/><path d="M10 23L21 29L32 23M11 32L21 38L31 32"/></g>`,'0 0 42 42')
+const clothes=['#bd5535','#f4e4c2','#456d8a','#415b4b','#252d3d','#b59c7d']
+const stroked=(d,c,stroke='#343938',w=1.9)=>path(d,c,'stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"')
+function tee(c,w=108,h=143,sh=91,kind=0){
+ const a=kind? w+52:Math.max(sh+50,w+42), g=kind?164:57
+ const half='M-35 0L-'+sh+' 15L-'+a+' '+g+'L-'+(a-36)+' '+(g+18)+'L-'+w+' 65V'+h
+ const d=half+'H'+w+'V65L'+(a-36)+' '+(g+18)+'L'+a+' '+g+'L'+sh+' 15L35 0Q0 7-35 0Z'
+ const both=s=>s+group(s,'scale(-1 1)')
+ return stroked(d,c)+both(path('M-'+w+' 65l16 34 -16 '+(h-99)+'Z','#15181922')+line('M-'+sh+' 15Q-'+(sh-4)+' 48 -'+w+' 65 M-'+a+' '+(g-7)+'l36 18','#101d244d',1.8))+
+ line('M-'+w+' '+(h-6)+'H'+w,'#111b284d',1.6)+stroked('M-35 0Q0 59 35 0Q0 6-35 0Z','#00000040')+
+ (kind===1?both(stroked('M0 21L-35 0L-46 24L-21 41L-9 26L0 34Z',c)+stroked('M-70 62H-23V100L-47 109L-70 100Z',c)+line('M-70 72H-23','#252931',1.3))+line('M0 21V'+h,'#20262d',2.3,'stroke-dasharray="4 14"'):
+ kind===2?both(stroked('M0 30L-34 0L-43 18L-16 44Z','#fdfaf3')+line('M-42 2L0 51','#2b302b',4))+line('M-'+w+' '+(h-14)+'H'+w,'#1b2b37',3):
+ kind===3?both(line('M-'+(sh-3)+' 18l-'+(a-sh)+' '+(g-16),'#fff8ed',6)+line('M-'+(sh-13)+' 18l-'+(a-sh)+' '+(g-16),'#fff8ed',2.5))+rect(-57,h-64,114,49,15,'#17213420'):line('M-41 2Q0 70 41 2','#1018206b',2))
+}
+function pants(c,kind=0){
+ const q=kind===2?33:6
+ const leg=stroked('M0 0H-79L-86 245H-'+(14+q)+'L0 65',c)+line('M-77 12Q-70 33-43 36 M-84 235H-'+(16+q),'#0c192087',1.8)+path('M-1 64L-'+(14+q)+' 245H-'+(31+q)+'Z','#19202525')+
+ (kind===2?line('M-79 12L-81 236','#ede7d5',4)+stroked('M-86 233H-45L-48 249H-83Z',c,'#263648',1.3):kind===0?stroked('M-84 74H-39V131H-84Z M-84 74H-39V87H-84Z',c,'#2f3337',1):line('M-44 42L-52 235','#0c192052',1.3))
+ return leg+group(leg,'scale(-1 1)')+stroked('M-79 0H79V11H-79Z',c)+line('M0 2V51Q17 50 17 18','#192029',1.5)
+}
+function textile(mode,s=1){
+ let b=rect(0,0,260,260,0,'#27415b')
+ if(mode===2){
+  const knit=stroked('M20 7C11-3 2-3 7 12L20 33L33 12C39-3 27-3 20 7Z','#b76843','#703e29',1.4)+line('M10 5L19 21M30 5L23 15','#f1b698',2.6)
+  b='<pattern id="kn" width="40" height="27" patternUnits="userSpaceOnUse" patternTransform="scale('+s+')">'+knit+'</pattern>'+rect(0,0,260,260,0,'url(#kn)')
+ }else{
+  const n=mode?4:2, size=n*22
+  let tile=''
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+   const a=22*i,b=22*j,k=(i-j+n)%n===0
+   tile+=k?rect(a-1,b+2,24,18,3,'#e8dbb8')+line('M'+a+' '+(b+6)+'h22','#fffbec',2):rect(a+2,b-1,18,24,3,mode?'#416b90':'#6f8c7b')+line('M'+(a+6)+' '+b+'v22','#ffffff66',2)
+  }
+  b+='<pattern id="weave" width="'+size+'" height="'+size+'" patternUnits="userSpaceOnUse" patternTransform="scale('+s+')">'+tile+'</pattern>'+rect(0,0,260,260,0,'url(#weave)')
+ }
+ return b
+}
+const dim=(x1,y1,x2,y2,t,active=true)=>{let c=active?'#bc4d27':'#556f65',hor=y1===y2;return line('M'+x1+' '+y1+'L'+x2+' '+y2,c,2)+[0,1].map(i=>line('M'+(i?x2:x1)+' '+(i?y2:y1)+(hor?'m0 -8v16':'m-8 0h16'),c,2)).join('')+group(rect(-51,-17,102,34,8,'#fffef8')+label(0,7,t,20,c),'translate('+((x1+x2)/2)+' '+((y1+y2)/2)+')')}
+const care=(k,v=0)=>{
+ const l=d=>line(d,'#1f3431',4,'stroke-linecap="round" stroke-linejoin="round"')
+ const cross=l('M4 9L96 92M4 92L96 9')
+ return k===0?l('M5 24L16 78H84L95 24 M9 37Q20 29 29 37T50 37T71 37T91 37')+(v===2?cross:label(50,66,v===1?40:30,28)+(v===0?l('M14 88H86'):'')):k===1?l('M50 12L95 87H5Z')+(v===0?cross:v===1?l('M26 87L60 29M45 87L70 45'):''):
+  l('M10 10H90V90H10Z M87 50A37 37 0 1 0 13 50A37 37 0 1 0 87 50')+(v===0?cross:v===1?rect(44,44,12,12,6,'#263934'):rect(33,44,12,12,6,'#263934')+rect(56,44,12,12,6,'#263934'))
+}
+function thumb(i){
+ const paper=['#e2e9e6','#f2e8d5','#e4eade','#f2dfd3','#eae4d9','#e7e7d9','#e0e9ef','#eee4ce','#ebe3da','#e3ece7'][i]
+ let a=''
+ if(!i) a=group(jacket('mini'),'translate(4 5) scale(.18)')
+ if(i===1)a=['#33536d','#aa6039','#c59956','#7c8a63','#f5e8cb'].map((c,k)=>group(rect(17,29,67,41,3,c,'stroke="#344138" stroke-width="1.4"')+line('M23 32H77V66H23Z','#5e483489',1.2,'stroke-dasharray="2 2"')+Array.from({length:10},(_,j)=>line('M24 '+(34+3*j)+'h50','#44362255',.65)).join(''),'translate(0 '+(24-k*6)+') rotate('+(k*7-21)+' 50 47)')).join('')
+ if(i===2)a=line('M50 10V88M28 90H72','#563e2e',4)+stroked('M42 12H58V22L74 28Q81 37 72 47Q62 62 74 79Q50 85 26 79Q38 62 28 47Q19 37 26 28L42 22Z','#ebc998')+line('M50 12V80M27 47Q50 52 73 47M34 60H66','#704e31',1,'stroke-dasharray="3 2"')+line('M41 21Q24 88 75 48L82 78','#9a4a24',8)+line('M41 21Q24 88 75 48L82 78','#f4cd69',5,'stroke-dasharray="3 1"')
+ if(i===3)a=group(stroked('M24 25H61V78H24Z','#a84329')+rect(17,19,51,9,4,'#ba8c57','stroke="#533421" stroke-width="2"')+rect(17,74,51,9,4,'#ba8c57','stroke="#533421" stroke-width="2"')+Array.from({length:11},(_,j)=>line('M25 '+(30+j*4)+'l35 '+(j%2?3:-2),'#ee9d63',1.8)).join(''),'rotate(16 43 50)')+line('M61 63Q93 95 81 55T68 55Q65 73 42 79','#a84227',1.4)+line('M87 14L66 82M89 14L86 26','#42413f',2)
+ if(i===4)a=['#486985','#809485','#e9b446','#cf7842','#a3412e'].map((c,j)=>group(rect(19,14,25,74,2,'#fff9ee','stroke="#5d5848" stroke-width="1.1"')+rect(21,16,21,45,0,c)+rect(27,75,7,7,5,'#624135'),'rotate('+(j*18-10)+' 30 78)')).join('')
+ if(i===5||i===6)a=group(tee(i===5?'#c07943':'#7ba1b4',79,181,84,i===5?2:1),'translate(50 20)scale(.34)')
+ if(i===7)a=group(stroked('M18 34L39 9H61L82 34V88H18Z','#e9ba81')+rect(45,18,10,10,6,'#6c532f')+label(50,70,'¥',38),'rotate(20 50 50)')
+ if(i===8)a=group(tee('#b15e40',85,184,85),'translate(50 23)scale(.33)')+line('M18 91H81 M18 85v10 M81 85v10','#43352b',2)
+ if(i===9)a=group(care(0),'translate(7 5) scale(.85)')
+ return svg(a,'0 0 100 100','style="background:'+paper+'" aria-hidden="true"')
+}
+
+const places=[
+ [112,109,337,102],[689,109,524,97],[112,241,323,190],[689,274,400,257],[97,408,202,455],[700,410,510,458],
+ [111,140,370,171],[689,241,474,263],[106,393,297,458]
+]
+const prices=[59,299,1999],sizes=[[50,66],[54,69],[58,72]]
+const laundry=[['最高 30℃ · 缓和','最高 40℃ · 常规','不可水洗'],['不可漂白','仅非氯漂白','允许漂白'],['不可滚筒干燥','低温滚筒干燥','常规滚筒干燥']]
+const starts=[[0,1,1,0],[0,1],[46,54,69,94],[3,12],[2,5,0],[0,0],[1,1],[299,40,60],[54,69],[0,0,0]]
+let lab=starts.map(v=>[...v]),visible=true,dye=0
+const range=(i,t,a,b,s=1,unit=' cm')=>`<label for="r${i}">${t}<output id="o${i}">${lab[L][i]}${unit}</output></label><input type="range" min="${a}" max="${b}" step="${s}" value="${lab[L][i]}" id="r${i}" data-n="${i}" data-unit="${unit}">`
+const multi=(i,names)=>'<div class="seg">'+names.map((n,j)=>btn('set:'+i+':'+j,n,j===lab[L][i]?'on':'','',j===lab[L][i])).join('')+'</div>'
+function controls(){
+ const toggle=(i,t)=>'<label class="checkline">'+t+'<input data-n="'+i+'" type="checkbox" '+(lab[L][i]?'checked':'')+'></label>'
+ switch(L){
+ case 0:return '<label>面料颜色</label>'+colors(true)+toggle(1,'带盖胸袋')+toggle(2,'撞色明线')+ '<label>衣身长度</label>'+multi(3,['原长','略短','短款'])
+ case 1:return multi(0,['机织平纹','机织斜纹','纬平针织'])+range(1,'结构放大',1,2.5,.25,' 倍')
+ case 2:return range(0,'肩宽',40,52)+range(1,'半胸宽',48,62)+range(2,'衣长',58,78)+range(3,'人体净胸围',80,120)
+ case 3:return range(0,'针距',1.5,5,.5,' mm')+range(1,'缝份宽度',6,20,1,' mm')
+ case 4:return '<label>上衣</label>'+palette(0)+'<label>长裤</label>'+palette(1)+toggle(2,'灰度查看')
+ case 5:return '<label>上衣</label>'+multi(0,['工装衬衫','学院针织','运动卫衣'])+'<label>长裤</label>'+multi(1,['工装裤','卡其裤','束口裤'])
+ case 6:return toggle(0,'中间层 · 衬衫')+toggle(1,'外层 · 夹克')
+ case 7:return range(0,'买入价',1,2500,1,' 元')+range(1,'预计次数',1,200,1,' 次')+range(2,'预计养护总费',0,500,5,' 元')
+ case 8:return range(0,'常穿上衣的半胸宽',46,64)+range(1,'常穿上衣的衣长',60,78)
+ case 9:return ['水洗','漂白','滚筒干燥'].map((t,i)=>'<label>'+t+'</label>'+multi(i,laundry[i].map(s=>s.replace('滚筒干燥','').replace('最高 ','').replace('不可','禁止')))).join('')
+ }
+}
+function feedback(){
+ const [a,b,c,d]=lab[L]
+ switch(L){
+ case 0:return (b?'两只胸袋把视线引向上半身。':'拿掉胸袋，门襟的竖线更明显。')+(c?'金色明线勾出了裁片边界。':'同色线降低了接缝的存在感。')+(d?'注意袖口与下摆的高度差。':'试着把下摆往上移。')
+ case 1:return ['绿纱和浅纱一上一下交替，每根纱都频繁换位。','蓝色经纱浮在三根纬纱上，每行错开一点。沿浅色交织点看斜线。','观察成排的 V 形线圈。这是针织正面的简化图，轻拉时线圈可以变形。'][a]
+ case 2:return '成衣胸围约 '+2*b+' cm，松量 '+(2*b-d)+' cm。'+(2*b-d<=0?'成衣胸围没有多余空间，留意面料弹性和穿脱。':'保持半胸宽不动，缩短衣长，观察轮廓如何变得短宽。')
+ case 3:return '每 3 cm 约 '+(30/a).toFixed(1).replace('.0','')+' 个针距。观察布边到缝线的宽度，它可以与针距独立变化。'
+ case 4:return (a===b?'上下装同色，轮廓比较连贯。':'固定一件，只换另一件。看看哪一组更容易把视线留在上半身。')+(c?'当前只看明暗关系。':'试试灰度查看。')
+ case 5:return a===b?'上下装的风格线索一致。保留上衣，试试另一种裤子。':'上衣的'+['贴袋','叠领','拼色袖'][a]+'与下装的'+['侧袋','中线','收口'][b]+'保留了两种风格。你先注意到哪个细节？'
+ case 6:return '现在共 '+(1+a+b)+' 层。'+(b&&a?'叠穿时记得检查袖筒、腋下和后背的活动空间。':b?'夹克直接套在短袖外，穿脱方便。':a?'衬衫成为可见的最外层了。':'T 恤单穿也可以完成一套上装。')
+ case 7:return '总支出 '+(a+c)+' 元。若只穿 '+Math.max(1,Math.floor(b/2))+' 次，每次约 '+((a+c)/Math.max(1,Math.floor(b/2))).toFixed(2)+' 元。'
+ case 8:{let m=sizes.map(([x,y],i)=>Math.abs(x-a)<=2&&Math.abs(y-b)<=2?'ABC'[i]:'').filter(Boolean);return (m.length?'接近参考衣的有 '+m.join('、')+' 款。':'三件都偏离参考，试试别的版型。')+'这里用两项各差 2 cm 以内作练习，实际还要试穿。'}
+ case 9:return lab[L].map((v,i)=>laundry[i][v]).join('，')+'。这是组合练习，实际操作请以完整洗标为准。'
+ }
+}
+const caption=(x,y,t)=>label(x,y,t,22,'#244537')
+const centered=(s,x,y,scale=1)=>group(s,'translate('+x+' '+y+') scale('+scale+')')
+const palette=i=>'<div class="swatches">'+clothes.map((c,j)=>swatch('set:'+i+':'+j,c,['砖红','奶油白','雾蓝','松绿','藏青','浅卡其'][j],lab[L][i]===j)).join('')+'</div>'
+const colors=edit=>'<div class="swatches">'+tones.slice(0,3).map((c,i)=>swatch((edit?'set:0:':'dye:')+i,c[1],dyeNames[i],edit?lab[0][0]===i:dye===i)).join('')+'</div>'
+const swatch=(cmd,c,title,on)=>`<button data-go="${cmd}" style="background:${c}" aria-label="${title}" title="${title}" aria-pressed="${on}" class="${on?'chosen':''}"></button>`
+function scene(big=false){
+ const edit=mode===1, read=mode===0, [a,b,c,d]=lab[L],k=part
+ let art='',points='',low='',high='',key=big?'large':'hero'
+ const drawing=s=>'<g class="drawing">'+s+'</g>'
+ if(L===0){
+ const back=part>=6
+ art=drawing(centered(jacket(key,edit?{dye:a,pocket:b,top:c,crop:d*18}:{back,dye}),150,30))
+ if(!edit){
+ high='<div class="seg">'+btn('step:0','正面',back?'':'on','',!back)+btn('step:6','背面',back?'on':'','',back)+'</div>'
+ if(visible&&read)places.forEach(([x,y,hx,hy],i)=>{
+ if((i>=6)!==back)return
+ const on=i===part,left=x<400,col=on?'#cf5122':'#596c5f',end=x+(left?74:-74)
+ const route='M'+x+' '+y+'H'+end+'L'+hx+' '+hy
+ art+=line(route,'#faf9ef',3.8)+line(route,col,1.6)
+ const t=current().steps[i][0]
+ points+=`<button class="hot${on?' on':''}" style="left:${x/8}%;top:${y/5.4}%" data-go="step:${i}" aria-pressed="${on}">${t}</button><button class="pin${on?' on':''}" style="left:${hx/8}%;top:${hy/5.4}%" data-go="step:${i}" tabindex="-1" aria-label="查看${t}"></button>`
+ })
+ low=(read?btn('hide',icon(visible?'eye-off':'eye')+(visible?'隐藏标注':'显示标注'),'plain'):'<span></span>')+colors(false)
+ }
+ }else{
+ switch(L){
+ case 1:{
+ const ix=edit?a:k
+ if(!edit&&k===0){
+ for(let j=0;j<3;j++){
+ const x=246+154*j
+ art+=path('M'+x+' 321q20 46 -18 92q30-12 36-79Z','#667356')+stroked('M'+(x-62)+' 256Q'+x+' 267 '+(x+62)+' 256Q'+x+' 415 '+(x-62)+' 256','#9f7740')
+ for(let [u,v,r] of [[-36,0,38],[0,-38,43],[39,-2,37],[4,12,35]])art+='<circle cx="'+(x+u)+'" cy="'+(248+v)+'" r="'+r+'" fill="#fffcf2" stroke="#deceb1" stroke-width="2.3"/>'
+ }
+ art+=caption(400,129,'棉铃与棉纤维')
+ }else if(!edit&&k===1){
+ for(let j=0;j<3;j++){
+ let d='M155 '+(239+j*27)
+ for(let i=0;i<4;i++)d+='q30 -56 60 0t60 0'
+ art+=line(d,'#9b784e',22)+line(d,'#f0d9ae',18)+line(d,'#fffae2',4)
+ }
+ art+=caption(400,158,'纤维加捻成纱')+caption(400,389,'纱的粗细与捻度都会影响触感')
+ }else if(!edit){
+ art=[0,1].map((t,j)=>centered(textile(t),120+j*308,130,.95)+caption(243+j*308,418,['平纹','斜纹'][j])).join('')
+ }else art=drawing(centered(textile(ix,b),231,104,1.3))+caption(400,488,['平纹 · 经纱和纬纱','斜纹 · 交织点逐行偏移','针织 · 成排的线圈'][ix])
+ break}
+ case 2:{
+ const [sh,w,h]=edit?[a*2,b*2,c*2]:[92,108,138]
+ art=drawing(centered(tee('#d6af78',w,h,sh),400,153,1.64))
+ const X=1.64*w,S=1.64*sh
+ art+=dim(400-S,114,400+S,114,sh/2+' cm',edit||k===0)+dim(400-X,268,400+X,268,w/2+' cm',edit||k===1)+dim(707,153,707,153+h*1.64,h/2+' cm',edit||k===2)
+ break}
+ case 3:{
+ const gap=(edit?a:3)*10,edge=367-(edit?b:12)*10
+ art=rect(110,124,580,251,2,'#456b87')+rect(110,edge,580,367-edge,1,'#668ba5')+line('M110 '+edge+'H690','#d2d3c5',4)+line('M110 '+(edge+5)+'H690','#203c55',3,'stroke-dasharray="2 6"')+line('M124 '+edge+'H680','#ffdb94',4,'stroke-linecap="round" stroke-dasharray="'+(gap-7)+' 7"')+line('M110 367H690','#243c51',12,'stroke-dasharray="2 4"')
+ if(k===2&&!edit)art+=line('M188 213v67','#efad63',16,'stroke-dasharray="3 1"')+caption(400,416,'袋口两端常能见到短密的套结')
+ else art+=dim(575,edge,575,367,(edit?b:12)+' mm')+caption(400,420,'缝线到布边的距离')
+ break}
+ case 4:case 5:{
+ const col=L===4?(edit?[a,b]:[[0,2],[1,4],[3,5]][k]):[ [2,3,0][edit?a:k],[3,5,4][edit?b:k] ]
+ const u=L===4?0:(edit?a:k)+1,v=L===4?1:(edit?b:k)
+ art=group(centered(pants(clothes[col[1]],v),400,235,.89)+centered(tee(clothes[col[0]],88,175,86,u),400,89,.91),'',L===4&&edit&&c?'style="filter:grayscale(1)"':'')
+ break}
+ case 6:{
+ const items=[centered(tee('#fff8e9',90,152,82),0,-89,.9),centered(tee('#abb998',95,166,84,1),0,-92,1),centered(jacket(key),-134,-133,.54)]
+ const show=edit?[0,...(a?[1]:[]),...(b?[2]:[])]:[0,1,2]
+ art=show.map((n,i)=>{let x=400+(i-(show.length-1)/2)*234;return centered(items[n],x,260,!edit&&k!==i?.71:show.length===1?1.3:.95)+label(x,425,['棉 T 恤','衬衫','牛仔夹克'][n],22,!edit&&k!==i?'#64726e':'#254a3a')}).join('')
+ break}
+ case 7:if(edit){
+ art=rect(188,111,424,308,4,'#fffdf6')+caption(400,177,'每次穿着成本')+label(400,271,'¥ '+((a+c)/b).toFixed(2),55,'#224f42')+line('M222 312H578','#bdbdb0',2,'stroke-dasharray="6 5"')+caption(400,372,'（'+a+' + '+c+'）÷ '+b)
+ }else art=prices.map((n,i)=>centered(tee('#fffef9',89,152,78),161+i*239,173,.79)+caption(161+i*239,352,'¥ '+n)).join('')+label(400,424,'三件纯棉 T 恤 · 假设标价',21)
+ break
+ case 8:art=rect(89,117,622,299,13,'#fffdf6')+['样衣','半胸宽','衣长'].map((n,i)=>caption(196+i*204,167,n)).join('')+sizes.map(([x,y],i)=>{const cy=231+69*i;return (edit&&Math.abs(x-a)<=2&&Math.abs(y-b)<=2?rect(96,cy-40,608,65,6,'#d9eddb'):'')+line('M105 '+(cy-41)+'H695','#c7cfc4')+caption(196,cy,'ABC'[i])+caption(400,cy,x+' cm')+caption(604,cy,y+' cm')}).join('')
+ break
+ case 9:art=rect(88,150,624,230,5,'#fffefa')+line('M88 164H712M88 366H712','#a9ab9e',2,'stroke-dasharray="6 4"')+[0,1,2].map(i=>centered(care(i,edit?lab[L][i]:0),136+201*i,202,1.24)).join('')
+ break
+ }
+ if(read)low='<div class="boardChoices">'+current().steps.map(([t],i)=>btn('step:'+i,t,i===k?'on':'','',i===k)).join('')+'</div>'
+ }
+ return `<div class="board ${L===0?'jacket':''} ${edit?'experiment':''}"><div class="toptools">${high||'<span class="boardCaption">'+icon(edit?'sliders-horizontal':'scan')+(edit?'实验预览':'课堂图示')+'</span>'}${btn(big?'close':'zoom',icon(big?'minimize':'maximize'),'tool',big?'收起大图':'放大查看')}</div><div class="scene">${svg(art,'0 0 800 540','role="img" aria-label="'+current().title+'，'+(edit?current().lab:current().steps[k][0])+'示意图"')}${points}</div><div class="bottomtools">${low}</div></div>`
+}
+
+const $=s=>document.querySelector(s)
+const main=$('main'),modal=$('dialog')
+const icon=i=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+icons[i]+'</svg>'
+function btn(cmd,text,cl='',title='',on){
+ return `<button data-go="${cmd}" class="${cl}"${title?' aria-label="'+title+'" title="'+title+'"':''}${typeof on==='boolean'?' aria-pressed="'+on+'"':''}>${text}</button>`
+}
+const two=n=>String(n).padStart(2,'0')
+const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const key='yiyansuo.learning.v1'
+let saved={}
+try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{$('#warn').hidden=false}
+const done=saved.done||[],notes=saved.notes||{},stars=saved.stars||[],pos=saved.pos||{}
+let L=lessons[saved.L]?saved.L:0,mode=0,part=0,ask=-1,view='room',number=0,answer=-1,complete=false,timer
+const current=()=>lessons[L],topic=()=>current().steps[part],ref=()=>L+'-'+part
+const thumbs=lessons.map((_,i)=>thumb(i))
+const terms=lessons.flatMap((o,i)=>o.steps.map((s,j)=>({i,j,s,id:i+'-'+j})))
+function save(){
+ pos[L]=[mode,part]
+ try{localStorage.setItem(key,JSON.stringify({L,done,stars,notes,pos}))}catch{$('#warn').hidden=false}
+}
+function say(text){
+ clearTimeout(timer);$('.toast').textContent=text;timer=setTimeout(()=>$('.toast').textContent='',2100)
+}
+function nav(){
+ $('.logo').innerHTML=brand+'衣研所'
+ $('nav').innerHTML=[['room','book-open','互动课堂'],['terms','library','知识图鉴'],['notes','notebook-pen','我的笔记']].map(([s,i,t])=>btn(s,icon(i)+t,(view===s||view==='map'&&s==='room')?'active':'','',view===s)).join('')
+ $('.progress').innerHTML=`<i style="--p:${done.length*10}%"></i>学习进度 <b>${done.length} / 10</b>`
+}
+function heading(meta,h,aside=''){
+ return '<section class="headline"><div><div class="meta">'+meta+'</div><h1>'+h+'</h1></div>'+aside+'</section>'
+}
+function route(wide=false){
+ let start=wide?0:Math.floor(L/5)*5
+ return '<div class="cards '+(wide?'wide':'')+'">'+lessons.map((o,i)=>btn('lesson:'+i,thumbs[i]+`<span><small>LESSON ${two(i+1)}${done.includes(i)?icon('circle-check'):''}</small><b>${o.unit}</b>${wide?'<small>'+o.title+'</small>':''}</span>`,'course '+(L===i?'active':''),'第 '+(i+1)+' 课，'+o.unit+(done.includes(i)?'，已完成':''))).slice(start,wide?10:start+5).join('')+'</div>'
+}
+function room(){
+ const o=current(),tabs=[['scan','观察拆解'],['sliders-horizontal','动手实验'],['circle-check','随堂测验']]
+ main.innerHTML=heading(`<b>LESSON ${two(L+1)}</b><span></span>${o.unit}<em></em><small>${icon('clock-3')} 约 ${o.min} 分钟</small>`,o.title,'<div class="tabs">'+tabs.map(([i,t],j)=>btn('mode:'+j,icon(i)+t,mode===j?'on':'','',mode===j)).join('')+'</div>')+
+ '<section class="workspace">'+scene()+panel()+'</section><div class="linehead"><h2>课程路线</h2>'+btn('map','查看全部 10 课'+icon('layout-grid'))+'</div>'+route()
+}
+function tutor(){
+ const on=stars.includes(ref())
+ return '<div class="tutor"><div class="face">'+teacher+'</div>阿禾老师'+(mode===2?'<small>'+(complete?'已完成':'第 '+(number+1)+' / 2 题')+'</small>':mode===0?'<div class="actions">'+btn('edit',icon('square-pen'),'','记笔记')+btn('star',icon('bookmark'),on?'saved':'',on?'取消收藏':'收藏知识点',on)+'</div>':'<div class="actions">'+btn('reset',icon('rotate-ccw')+'重置','plain')+'</div>')+'</div>'
+}
+function panel(){
+ if(mode===1)return '<article class="panel lab">'+tutor()+'<h2>'+current().lab+'</h2>'+controls()+'<p class="help" aria-live="polite">'+feedback()+'</p><div class="bottom">'+btn('mode:0','回到观察','plain')+btn('mode:2','开始测验','primary')+'</div></article>'
+ if(mode===2)return quiz()
+ const [t,en,text,q1,r1,q2,r2]=topic(),n=current().steps.length
+ let comments=ask<0?`<p class="speak">${text}</p><div class="questions"><div class="hint">${icon('messages-square')} 你可以接着问</div>${[q1,q2].map((q,i)=>btn('ask:'+i,'<span>'+q+'</span>'+icon('chevron-right'),'choice')).join('')}</div>`:
+ `<div class="questionText">${ask?q2:q1}</div><p class="speak">${ask?r2:r1}</p>${btn('ask:-1',icon('messages-square')+'换个问题','more')}`
+ const index=`<div class="count">${part?btn('step:'+(part-1),icon('chevron-left'),'','上一个知识点'):''}<b>${two(part+1)}</b> / ${two(n)}</div>`
+ return `<article class="panel">${tutor()}<h2 class="concept"><strong>${t}</strong><em lang="en">${en}</em></h2>${comments}<div class="bottom">${index}${part+1===n?btn('mode:1','进入实验','primary'):btn('step:'+(part+1),L===0?(part===5?'看看背面':'下一个部位'):'下一个知识点','primary')}</div></article>`
+}
+function quiz(){
+ let body=''
+ if(complete){
+ const next=lessons.map((o,i)=>(i+L+1)%10).find(i=>!done.includes(i))
+ body=`<p class="done">2 / 2 道题已答对</p><h2>${done.length===10?'十课都完成了！':'完成了「'+current().unit+'」'}</h2><p class="speak">${['现在拿一件自己的外套，看看它有没有独立的后过肩、贴袋和下摆调节袢。','从衣橱里找两件纯棉单品，对着灯看，试着描述它们的织物结构。','量一件常穿的 T 恤，把肩宽、半胸宽和衣长记下来。','翻到衣服反面，顺着袋角找一找加固线。','用同一条裤子搭配两件上衣，观察腰线的明暗对比。','找一件常穿的衣服，辨认哪些设计曾经承担过实用功能。','准备明天的衣服，试试少一层或加一层会怎样。','用过去一个月穿着次数，重新估算一件常穿衣服的单次成本。','下次试衣时试着抱臂、抬手、坐下，再决定是否合适。','拿起手边一件衣服，读完洗标再决定如何清洁和干燥。'][L]}</p><div class="bottom">${btn('retry','再做一次','plain')}${next===undefined?btn('map','回顾课程','primary'):btn('lesson:'+next,'下一课 · '+lessons[next].unit,'primary')}</div>`
+ }else{
+ let [q,opts,right,why]=current().quiz[number],correct=answer===right
+ body='<h2>'+q+'</h2>'+opts.map((s,i)=>btn('answer:'+i,'<b>'+'ABC'[i]+'</b><span>'+s+'</span>','choice'+(answer===i?correct?' correct':' wrong':''),'',answer===i)).join('')
+ if(answer>=0)body+='<div class="help" role="status"><b>'+(correct?'答对了。':'再想一想。')+'</b>'+why+'</div>'
+ body+='<div class="bottom">'+btn('mode:0','回看知识点','plain')+(correct?btn('next',number?'完成本课':'下一题','primary'):answer===-1?'':btn('again','重新选择','outline'))+'</div>'
+ }
+ return '<article class="panel quiz">'+tutor()+body+'</article>'
+}
+function glossary(query=''){
+ let t=query.toLowerCase().trim(),items=terms.filter(({s,i})=>[s[0],s[1],s[2],lessons[i].unit].some(a=>a.toLowerCase().includes(t)))
+ $('.list').innerHTML=items.map(({s,i,j})=>`<details class="block"><summary>${s[0]}<span>${s[1]}</span></summary><p>${s[2]}</p>${btn('jump:'+i+':'+j,icon('book-open')+'在「'+lessons[i].unit+'」中查看','link')}</details>`).join('')||'<p>没找到匹配的词条，试试“棉”“胸围”或“工艺”。</p>'
+}
+function notebook(){
+ const items=terms.filter(({id})=>notes[id]||stars.includes(id))
+ return heading('<b>NOTEBOOK</b><span></span>'+items.length+' 条记录','我的笔记',btn('room','回到课堂','outline'))+'<div class="list">'+(items.map(({s,id,i,j})=>`<article class="block"><small>LESSON ${two(i+1)} · ${lessons[i].unit} ${stars.includes(id)?' · 已收藏':''}</small><h3>${s[0]}</h3><p>${s[2]}</p>${notes[id]?'<p class="questionText">'+esc(notes[id])+'</p>':''}<div class="actions">${btn('jump:'+i+':'+j,icon('book-open')+'回到原课')+btn('edit:'+id,icon('square-pen')+(notes[id]?'编辑笔记':'记笔记'))+btn('star:'+id,icon('bookmark')+(stars.includes(id)?'取消收藏':'收藏'))}</div></article>`).join('')||'<section class="block empty"><h2>留住第一次看懂的细节</h2><p>在观察课的讲解旁点书签收藏，或点铅笔写下你的观察。记录保存在当前浏览器中。</p>'+btn('room','继续学习','primary')+'</section>')+'</div>'
+}
+function show(next=view){
+ view=next;nav()
+ if(view==='room')room()
+ if(view==='map')main.innerHTML=heading('<b>COURSES</b><span></span>共 10 课','课程路线',btn('room','继续学习','primary'))+route(true)
+ if(view==='notes')main.innerHTML=notebook()
+ if(view==='terms'){
+ main.innerHTML=heading('<b>GLOSSARY</b><span></span>'+terms.length+' 个知识点','知识图鉴','<label class="search">'+icon('search')+'<input id="query" type="search" placeholder="搜索术语或课程，如「肩宽」" aria-label="搜索知识图鉴"></label>')+'<div class="list"></div>'
+ glossary()
+ }
+ window.scrollTo(0,0)
+}
+function resetQuiz(){number=0;answer=-1;complete=false}
+function enter(i,j){
+ L=i;[mode,part]=j===undefined?(pos[L]||[0,0]):[0,j]
+ if(!topic()){mode=0;part=0}
+ if(mode===2)mode=0
+ ask=-1;visible=true;resetQuiz();save();show('room')
+}
+function zoom(){
+ modal.className='zoom'
+ modal.innerHTML=scene(true)+'<div class="zoomcap"><b>'+(mode===1?current().lab:topic()[0])+'</b><span>'+(mode===1?feedback():mode===0?topic()[2]:'观察图示后，收起大图作答。')+'</span></div>'
+ if(!modal.open)modal.showModal()
+}
+function edit(id){
+ const {s}=terms.find(t=>t.id===id)
+ modal.className=''
+ modal.innerHTML=`<div class="linehead"><h2>${s[0]} · 笔记</h2>${btn('close',icon('x'),'x','关闭')}</div><p>${s[2]}</p><textarea aria-label="笔记内容" placeholder="写下自己的观察、疑问或试穿记录…" autofocus>${esc(notes[id]||'')}</textarea><div class="bottom"><small>只保存在当前浏览器中</small>${btn('save:'+id,'保存笔记','primary')}</div>`
+ modal.showModal()
+}
+function redraw(){
+ const focused=document.activeElement?.dataset.go
+ $('.workspace').innerHTML=scene()+panel()
+ if(modal.open&&modal.className==='zoom')zoom()
+ if(focused)(modal.open?modal:main).querySelector('[data-go="'+focused+'"]')?.focus({preventScroll:true})
+}
+document.addEventListener('input',e=>{
+ const el=e.target
+ if(el.id==='query')return glossary(el.value)
+ if(el.dataset.n===undefined)return
+ const i=+el.dataset.n
+ lab[L][i]=el.type==='checkbox'?+el.checked:+el.value
+ if(el.type==='range')$('#o'+i).textContent=el.value+el.dataset.unit
+ $('.board').outerHTML=scene();$('.help').textContent=feedback()
+})
+document.addEventListener('click',e=>{
+ const command=e.target.closest('button')?.dataset.go
+ if(!command)return
+ const [op,x,y]=command.split(':'),n=+x,id=x||ref()
+ switch(op){
+ case 'room':case 'map':case 'terms':case 'notes':return show(op)
+ case 'lesson':return enter(n)
+ case 'jump':return enter(n,+y)
+ case 'mode':if(n===mode)return;mode=n;ask=-1;visible=true;save();room();return
+ case 'step':part=n;ask=-1;save();break
+ case 'ask':ask=n;break
+ case 'hide':visible=!visible;break
+ case 'dye':dye=n;lab[0][0]=n;break
+ case 'zoom':return zoom()
+ case 'close':modal.close();return
+ case 'edit':return edit(id)
+ case 'save':{
+ const t=$('textarea').value.trim()
+ if(t)notes[id]=t;else delete notes[id]
+ save();modal.close();say(t?'笔记已保存':'未保留笔记内容')
+ if(view==='notes')main.innerHTML=notebook()
+ return}
+ case 'star':{
+ const has=stars.includes(id);if(has)stars.splice(stars.indexOf(id),1);else stars.push(id)
+ save();say(has?'已取消收藏':'已收藏到我的笔记')
+ if(view==='notes'){main.innerHTML=notebook();return}
+ break}
+ case 'set':lab[L][n]=+y;if(!L)dye=+y;break
+ case 'reset':lab[L]=[...starts[L]];if(!L)dye=0;break
+ case 'answer':answer=n;break
+ case 'again':answer=-1;break
+ case 'retry':resetQuiz();break
+ case 'next':if(number===0){number=1;answer=-1}else{complete=true;if(!done.includes(L))done.push(L);save();nav()}break
+ }
+ redraw()
+})
+enter(L)
+
+</script>
+</body></html>
