@@ -327,6 +327,19 @@ summary,.handout a{color:var(--green);font-weight:600;cursor:pointer}
 .tax-figure figcaption strong{display:block;font-weight:500;font-size:14px;color:var(--green);margin-bottom:5px}
 .tax-figure figcaption span{display:block}
 .tax-guide{border-top:1px solid var(--line);margin-top:18px}
+.tax-fit-checks{margin:16px 0}
+.tax-fit-checks>div{display:grid;grid-template-columns:115px minmax(0,1fr);gap:18px;padding:15px 0;border-bottom:1px solid var(--line)}
+.tax-fit-checks dt{font-weight:650;color:var(--green);font-size:15px;padding-top:8px}
+.tax-fit-checks dd{margin:0;min-width:0}
+.tax-fit-checks .tax-fit-method{font-size:13px;color:var(--muted)}
+.tax-fit-steps{padding-left:24px;color:#45574b;font-size:15px;line-height:1.9}
+.tax-fit-steps li{padding:4px 0 4px 5px}
+.tax-fit-cases details{margin:10px 0;border:1px solid var(--line);padding:14px 16px;border-radius:10px;background:#f7f8f0}
+.tax-fit-cases summary{font-size:15px;line-height:1.7}
+.tax-fit-cases p{margin-top:12px}
+.tax-fitting .tax-fit-note{margin-top:18px;padding:14px 17px;border-left:3px solid #ba7857;background:#f9f2e6;font-size:14px}
+.tax-course-link{margin-top:16px}
+@media(max-width:600px){.tax-fit-checks>div{grid-template-columns:1fr;gap:0}.tax-fit-checks dt{padding:0}.tax-fit-cases details{padding:12px}}
 .tax-related>div{display:flex;flex-wrap:wrap;gap:8px}
 .tax-related a{color:var(--green);background:#eef3e9;padding:7px 11px;border-radius:7px;font-size:14px;text-decoration:none}
 .tax-footer{display:flex;flex-direction:column;align-items:start;gap:9px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
@@ -1050,6 +1063,7 @@ function scene(big=false){
 }
 
 const taxVisuals={
+ 'draping':['人台定型 → 修整纸样 → 样衣验证','用布料探索体积，再转成可重复制作的纸样。','图示省略部分操作。样衣需要在目标人体上做静态与动态验证。'],
  'rain-shell':['从整件检查防雨构造','帽兜、门襟、袖口和接缝共同影响防护。','图中为一种防雨夹克示例，外观不能证明防水等级。'],
  'hardshell':['外套轮廓 + 面料剖面','典型 3L 硬壳将面布、功能层、背衬复合。','剖面层距放大，胶层省略。功能层也可采用涂层等构造。'],
  'softshell':['看活动结构，也看有无功能膜','图中示例采用弹力织物、立领和分割袖。','外观不能识别有膜或无膜，需查构造说明和测试。'],
@@ -1171,6 +1185,14 @@ function taxDrawing(id,prefix){
  const at=(s,x=300,y=103,scale=1)=>group(s,`translate(${x} ${y}) scale(${scale})`)
  let a=''
  switch(id){
+ case 'draping':{
+  const form=fill('M-15 0H15V19L43 32Q54 46 40 81L32 113Q31 131 43 148H-43Q-31 131-32 113L-40 81Q-54 46-43 32L-15 19Z','#b5b9a5')+stroke('M0 150V194M-29 194H29',outline,4)
+  const muslin=fill('M-40 32L-10 20H15L40 38L32 104L41 150Q3 159-38 150L-31 108Z','#e2cda5')+stroke('M-10 25V149M-36 76H35M-32 119H33',green,1.5)+stroke('M15 97L24 142L9 147Z',rust,2)
+  a=at(form+muslin+[[-37,43],[-10,32],[30,43],[15,98],[14,142]].map(([x,y])=>dot(x,y,3,rust)).join(''),102,128)+text(102,94,'01 人台定型',21)+text(102,353,'布纹 / 省褶 / 松量',18)
+  a+=at(fill('M-54 5L-29-7L-4 8V152H-63L-53 91Q-35 48-54 5Z',cream)+fill('M23-6L49 8Q35 51 57 87L66 152H7V9Z',cream)+stroke('M-33 70V140M32 48V142',green,1.5)+stroke('M-63 121L-25 103L-58 110M14 151L33 93L42 151',rust,1.7)+line('M-28 18V146M36 22V146','#91a48b',1,'stroke-dasharray="4 4"'),304,127)+text(302,94,'02 修整纸样',21)+text(302,353,'拼缝 / 对位 / 布纹',18)
+  a+=at(dot(0,-23,14,'#cfb191')+fill('M-11-10H11V23H-11Z','#cfb191')+stroke('M-39 38Q-65 68-65 103M39 38Q65 68 65 103','#cfb191',11)+fill('M-32 142H32L34 182H8L0 154L-8 182H-34Z',navy)+fill('M-42 31L-14 20Q0 34 14 20L42 31L33 105L43 151Q0 160-43 151L-33 105Z',green)+stroke('M0 30V150M-22 88L-14 131M22 88L14 131','#dce0c9',1.8),504,146)+text(504,94,'03 样衣验证',21)+text(504,353,'形状 / 动作 / 复位',18)
+  return a+text(199,223,'→',27,rust)+text(404,223,'→',27,rust)+stroke('M499 369V389H105V369M105 369l-5 8m5-8l5 8',green,1.4)+rect(228,374,150,25,5,'#f3f2e8')+text(303,394,'反馈后再修版',19)
+ }
  case 'polo':
   return at(top('polo'))+call(26,112,'翻领','围绕领口翻折',273,119)+call(431,181,'局部前开襟','到胸前为止',306,160,true)+call(28,288,'下摆侧衩','常见细节之一',244,291)
  case 'tshirt':
@@ -1369,7 +1391,7 @@ const taxGroups=[
  ['all','全部术语','先认维度，再看具体单品。'],
  ['garment','单品品类','按覆盖部位、穿着方式与基本结构描述。上装、下装、连身装是常用入口。'],
  ['shell','壳类与构造','描述防护取向、面料复合或内外组合。还要查测试方法和整件结构。'],
- ['shape','廓形与细节','描述体积、松量、线条、领袖与褶裥。一种廓形可用于多种单品。'],
+ ['shape','廓形与细节','描述体积、松量、线条、领袖、褶裥及相关成形方法。一种廓形可用于多种单品。'],
  ['fabric','纤维与面料','棉、羊毛是纤维，针织、机织是成形方式，丹宁、珠地等还涉及组织与外观。'],
  ['pattern','图案与纹样','描述图形、尺度与排列。印花、提花、绣花是实现它的方法。'],
  ['context','用途与风格','描述使用场景或造型语境。功能要求需以结构和测试单独确认。']
@@ -1403,7 +1425,8 @@ const taxItems=[
  ['gathers','抽褶','Gathers','shape','把较长的布边收拢到较短的拼接边，形成细密、不必逐褶固定的皱褶与体积。常见于腰部、袖山和育克下方。','抽褶量可用抽褶前后长度比描述，实际蓬量还受面料刚度与重力影响。','bouffant pleats',[0,6]],
  ['wide-leg','阔腿','Wide-leg','shape','裤腿横向宽度较大的轮廓，可与高腰、低腰、九分或全长组合。各品牌没有统一宽度阈值。','分别看大腿围、膝围、脚口、裆深与裤长。阔腿和整体加大尺码应分别记录。','trousers jeans oversized',[2,1]],
  ['oversized','宽大版型','Oversized','shape','相对于目标人体和常规比例，有意增加某些部位体积或长度的造型设计。可通过落肩、宽衣身、大袖等组合实现。','需要知道目标人体与尺寸分配。直接买大几码可能同时改变领围、袖长等非目标部位。','wide-leg dart',[2,1]],
- ['dart','省道','Dart','shape','收去楔形余量、使平面裁片贴合立体体积的结构方法。可用于胸部、腰部和肩部，也可转移到分割缝。','标出省尖、省长、省量和缝合方向。省道属于塑形结构，可与多种轮廓共存。','dress blazer',[0,7]],
+ ['dart','省道','Dart','shape','收去楔形余量、使平面裁片贴合立体体积的结构方法。可用于胸部、腰部和肩部，也可转移到分割缝。','标出省尖、省长、省量和缝合方向。省道属于塑形结构，可与多种轮廓共存。','dress blazer draping',[0,7]],
+ ['draping','立体剪裁 / 立裁','Draping','shape','在立体人台上铺放、固定和整理布料，直接探索服装体积、分割、省道与褶裥，再标记、取下并修整成纸样的制版方法。人台应对应目标人体，必要时做补正，样衣还需上身验证。','先弄清“立体剪裁”指制作方法还是商品的立体塑形宣传。成衣评价以设计目标、布纹与平衡、局部容量、动态适体和稳定性为依据。照片通常无法证明采用了哪种制版方法。','dart dress oversized',[2,1]],
  ['cotton','棉','Cotton','fabric','天然纤维素纤维，是原料维度的名称。可制成平针、珠地、丹宁、牛津纺等许多织物。','成分百分比之外，再查纱线、织物结构和整理。纯棉产品之间的挺垂、耐用与缩水仍可不同。','pique denim oxford',[1,0]],
  ['wool','羊毛','Wool','fabric','来自动物的天然蛋白质纤维，纤维细度、长度、纱线和后整理都会改变触感与服用表现。','区别羊毛成分与“毛呢外观”。常规羊毛织物的毡缩风险也不能只凭手感排除。','sweater knit',[1,0]],
  ['knit','针织','Knitted fabric','fabric','通过线圈串套成形的织物大类，包含经编与纬编。平针、罗纹、毛圈等属于进一步组织区分。','针织可采用多种纤维，也可通过紧密结构或复合形成较稳定的材料。弹性大小仍需测试。','sweater sweatshirt pique',[1,2]],
@@ -1423,6 +1446,12 @@ const taxItems=[
  ['ivy','学院风','Ivy / preppy references','context','与特定校园着装传统有关、又被当代市场扩展的风格语汇。常见纽扣领衬衫、针织开衫等组合线索。','一个领型或一件 Polo 不足以确认整套风格的历史来源，需要组合和资料。','polo oxford cardigan',[5,1]]
 ].map(([id,name,en,group,definition,check,related,lesson])=>({id,name,en,group,definition,check,related:related.split(' '),lesson}))
 const taxGuides={
+ 'draping':[
+ ['专业技法与商品用语分开理解','专业课程中的 draping 通常指在立体人台上用布料造型。商品页的“立体剪裁”“3D 剪裁”可能泛指省道、曲面分割、预弯袖肘或膝部、立体裁片等设计，也可能涉及三维服装软件。应要求说明具体结构或流程，词语本身不提供质量等级。'],
+ ['与平面制版如何配合','平面制版从量体数据、原型和几何变化推导二维纸样，立裁先借助布料在人台上探索形状。两条路径都需要修版与试样，也常在同一款式中配合使用。是否合体取决于目标人体、容量分配、材料与验证结果，单靠方法名称无法排序。'],
+ ['从立裁到可重复制作','样布上标出前后中线、胸腰等水平参照及设计线，在保持预定布纹方向的条件下整理省褶、别针固定并保留必要松量。取下后描线、修顺弧线、核对拼缝长度和对位点、明确省位及布纹，再做样衣并调整。立裁完成时得到的形状，还需要这些步骤才能形成可重复制作的纸样。'],
+ ['为什么换面料后还要再试','样布与成衣面料的厚度、弯曲刚度、斜向变形、伸长和回复可能不同。挺括棉坯布上成立的垂褶，换成柔软斜裁丝料后可能下坠或扭转。选用行为接近的样布，并在实际面料或代表性试样上验证。人台没有真实呼吸与关节动作，上人台后的形状仍需动态试穿。']
+ ],
  'rain-shell':[
  ['与软硬壳是什么关系','冲锋衣通常是中文产品类别或用途名称，硬壳和软壳更偏材料构造与性能取向。购买时把两层信息同时写清，例如“无保温填充、三层复合面料的防雨夹克”。同名产品未必使用相同技术。'],
  ['防护评价的四个层次','面布拒水回答是否容易润湿。静水压回答试样承受水压的能力。透湿或蒸发阻力回答特定条件下的水蒸气传递。整件防雨还要看接缝、拉链、帽兜和开口。四项须分别核对。'],
@@ -1454,7 +1483,29 @@ const taxGuides={
  ['圆点尺寸小实验','可切换三种点径，中心距保持不变。重复单元中，圆点面积占比 = π × (点径 / 2)² ÷ 中心距²。比例只描述几何覆盖，不预测印花色差或穿着效果。']
  ]
 }
+const taxFittingChecks=[
+ ['轮廓与设计意图','廓形、比例和预定省褶成立，布面没有持续的非设计性牵拉或塌陷。','先确认目标是贴体、宽松还是不对称。对照款式意图，记录自然站立时的正面、侧面与背面。主动设计的褶皱应单独标出。'],
+ ['布纹与前后平衡','布纹、前后中线、侧缝和下摆关系符合预定设计，没有非设计性的扭转或前后牵扯。','常规直纹对称款可借垂直线与水平参照检查。斜裁、不对称下摆、倾斜分割应按原定方向判断。人体左右差异也需要考虑。'],
+ ['局部容量与松量分配','肩、胸、背、腹、臀等对应区域有合适空间，轮廓由结构承托，门襟和领口不过度受拉。','总胸围相同，前后分配仍可不同。检查凸起部位的体积、省位与长度，不能只加大整圈。弹性贴体服的负松量要结合应力与回复验证。'],
+ ['动态适体','呼吸、伸手、抱臂、坐下等实际动作可完成，没有明显勒压、卡阻或接缝过度受力。','按服装用途选动作。运动后回到自然姿态，观察领口、下摆和袖子能否合理复位。正常的随动与临时褶皱不应一概判为缺陷。'],
+ ['成形、材料与复现','省尖及曲面衔接顺畅，目标形状在穿着、放置和适当护理后保持，纸样与工艺可以重复做出。','省尖鼓包、接缝起皱也可能来自缝制或整烫。用同一面料、内搭和动作比较试样，一次改变一个主要变量。未试洗时保留护理稳定性结论。']
+]
+const taxFittingCases=[
+ ['站着贴身、抱臂却勒背，怎样判断？','先判定这件衣服在该动作下出现适体限制。可能涉及后背容量、前后松量分配、袖窿与袖片关系，也可能受到材料伸长限制。固定内搭和尺码，比较抱臂时的后背拉纹、侧缝位移和上臂压力。修改试样后重复同一动作，验证所改变量是否有效。'],
+ ['胸前出现横向拉纹，能直接断定胸围小吗？','横向拉纹提示受力，但单张照片不能唯一定位原因。需要同时查看门襟是否张开、胸部长度与体积、背部牵拉、肩斜和布纹方向。必要时在试样上分别验证局部容量或长度调整，避免只扩大整圈而改变其余部位。'],
+ ['抬手时下摆上移，是剪裁失败吗？','衣身随动作发生一定位移很常见。判断要看使用场景、上移量是否妨碍活动、有没有同时勒颈或卡腋，以及放下手后是否复位。袖窿低、袖山与袖肥搭配不合适、背部容量或面料伸展不足，都可能参与，不能从单一现象反推出唯一原因。'],
+ ['布面有褶皱，怎样区分设计与问题？','先找褶皱的固定位置、重复节奏和款式意图，再看它是否被局部受力拉出、是否随不适同时出现。设计褶皱可以稳定塑造体积，材料也会产生自然垂褶。评价应针对非设计性的拉扯、鼓包、扭转和无法恢复的变形，整件完全无褶并不是通用目标。']
+]
+function drapingGuide(){
+ return '<section class="tax-guide tax-fitting" aria-labelledby="tax-fitting-title"><h3 id="tax-fitting-title">判断成衣表现的五个方面</h3><p>先确定目标人体、尺码、内搭、材料与用途，再结合以下证据作判断。这是试穿分析框架，不设统一分数或跨品类通用阈值。</p>'+
+ '<dl class="tax-fit-checks">'+taxFittingChecks.map(([name,result,method])=>'<div><dt>'+name+'</dt><dd><p>'+result+'</p><p class="tax-fit-method">'+method+'</p></dd></div>').join('')+'</dl>'+
+ '<h3>试衣间可以怎样做</h3><ol class="tax-fit-steps"><li>按预定方式穿好内搭，扣合衣服，自然站立，记录正、侧、背三面。</li><li>查看领口、肩部、门襟、胸背、侧缝和下摆，先描述观察到的形状与位移。</li><li>上衣做前伸手、抱臂、抬手，裤装增加坐下和适度屈膝。按服装用途调整动作，出现勒痛时停止。</li><li>恢复自然姿态，检查复位，再以同条件比较另一件或另一尺码。把可接受的设计效果、实际限制和仍需验证的成因分开记录。</li></ol>'+
+ '<h3>点开常见现象，练习判断</h3><div class="tax-fit-cases">'+taxFittingCases.map(([question,answer])=>'<details><summary>'+question+'</summary><p>'+answer+'</p></details>').join('')+'</div>'+
+ '<p class="tax-fit-note">成衣照片可支持外观观察，立裁过程需要流程证据，护理稳定性需要相应试验。裁片数量、曲线数量、贴身程度和价格都不足以单独证明剪裁质量。</p></section>'
+}
 const taxSources=[
+ ['FIT · Fashion Design 课程目录','https://catalog.fitnyc.edu/undergraduate/courses/fd/','FD 117 介绍用布料探索三维造型。FD 121 从原型发展平面纸样。FD 217 明确结合二维制版与三维立裁。用于理解方法与相互配合，不构成统一质量标准。'],
+ ['NMSU · Pattern Alteration','https://pubs.nmsu.edu/_c/C228/index.html','用于查阅布纹、松量、设计线和关联裁片的调整原则。该指南主要针对常见女装纸样，本文未套用其尺寸表作为通用标准。'],
  ['REI · How to Choose Rainwear','https://www.rei.com/learn/expert-advice/rainwear.html','用于查阅软壳、硬壳、混合壳与典型层合构造。商业选购文章中的性能比较仅作常见趋势，具体产品需看同条件测试。'],
  ['FIT · Cage crinoline','https://fashionhistory.fitnyc.edu/cage-crinoline/','提供裙撑增加裙部体积的历史例子。其范围不覆盖全部当代蓬蓬裙。']
 ]
@@ -1479,6 +1530,7 @@ function taxonomyDetail(){
  <div class="tax-intro"><div class="tax-visual">${taxonomyArt(t.id)}${btn('tax-zoom',icon('maximize')+'放大图解','tax-enlarge')}</div><div><p>${t.definition}</p><h3>观察与辨别</h3><p>${t.check}</p>
  ${t.id==='polka'?'<div class="seg" aria-label="改变波点直径">'+[4,8,12].map(n=>btn('tax-dot:'+n,n+' mm',taxDots===n?'on':'','',taxDots===n)).join('')+'</div>':''}</div></div>
  ${guides.map(([h,p])=>'<section class="tax-guide"><h3>'+h+'</h3><p>'+p+'</p></section>').join('')}
+ ${t.id==='draping'?drapingGuide():''}
  <div class="tax-related"><h3>接着辨认</h3><div>${t.related.map(id=>{const r=taxItems.find(r=>r.id===id);return '<a href="#taxonomy/'+id+'">'+r.name+'</a>'}).join('')}</div></div>
  <div class="tax-footer">${btn('jump:'+t.lesson.join(':'),icon('book-open')+'深入第 '+(t.lesson[0]+1)+' 课 · '+lessons[t.lesson[0]].unit,'outline')}
  <small>先识别名称，再进入材料、结构和测试原理。</small></div>`
@@ -1570,6 +1622,7 @@ function handout(o){
  <table aria-label="${title}"><thead><tr>${columns.map(v=>'<th scope="col">'+v+'</th>').join('')}</tr></thead>
  <tbody>${rows.map(([name,a,b])=>`<tr><th scope="row">${name}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
  <h3>原理与推导</h3>${reasoning.map(v=>'<p>'+v+'</p>').join('')}
+ ${L===2?'<div class="tax-course-link">'+btn('tax-open:draping',icon('book-open')+'补充阅读 · 立体剪裁与适体判断','link')+'</div>':''}
  <h3>案例推演</h3><p>${o.sheet.example}</p>
  <h3>如何验证</h3><p>${method}</p>
  <div class="practice"><h3>实物作业</h3><p>${o.application}</p>${btn('edit',icon('square-pen')+'记在「'+topic()[0]+'」下','link')}</div>
