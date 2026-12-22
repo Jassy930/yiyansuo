@@ -309,13 +309,23 @@ summary,.handout a{color:var(--green);font-weight:600;cursor:pointer}
 .tax-detail-head h2{font:700 31px var(--serif);margin:3px 0}
 .tax-detail-head em{color:var(--muted);font:italic 17px Georgia,serif}
 .tax-detail-head .link{font-size:12px;flex-shrink:0;text-decoration:none}
-.tax-intro{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(230px,1fr);gap:24px}
+.tax-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.tax-visual{position:relative;min-width:0}
+.tax-enlarge{margin:8px 0 0 auto;color:var(--green);font-size:13px;gap:6px}
+.tax-zoom{width:min(980px,96vw);max-height:94dvh;padding:20px}
+.tax-zoom .linehead{margin-bottom:14px}
+.tax-zoom-scroll{overflow:auto}
+.tax-zoom .tax-figure{min-width:600px}
+.tax-zoom .tax-figure svg{max-height:none}
+.tax-zoom .tax-figure figcaption{white-space:normal}
 .tax-intro h3,.tax-guide h3,.tax-related h3{font-size:17px;margin:18px 0 7px}
 .tax-intro h3{margin-top:15px}
 .tax-intro p,.tax-guide p{font-size:15px;color:#45574b;line-height:1.85}
-.tax-figure{margin:0;background:#f0f1e9;border-radius:12px;padding:14px;align-self:start}
+.tax-figure{margin:0;background:#f3f2e8;border:1px solid #e0e5d7;border-radius:12px;padding:8px;align-self:start;overflow:hidden}
 .tax-figure svg{width:100%;height:auto}
-.tax-figure figcaption{font-size:12px;line-height:1.7;color:var(--muted);text-align:center}
+.tax-figure figcaption{font-size:12px;line-height:1.7;color:var(--muted);text-align:center;padding:2px 8px 8px}
+.tax-figure figcaption strong{display:block;font-weight:500;font-size:14px;color:var(--green);margin-bottom:5px}
+.tax-figure figcaption span{display:block}
 .tax-guide{border-top:1px solid var(--line);margin-top:18px}
 .tax-related>div{display:flex;flex-wrap:wrap;gap:8px}
 .tax-related a{color:var(--green);background:#eef3e9;padding:7px 11px;border-radius:7px;font-size:14px;text-decoration:none}
@@ -326,7 +336,7 @@ summary,.handout a{color:var(--green);font-weight:600;cursor:pointer}
 a:focus-visible,summary:focus-visible{outline:3px solid #d8863b;outline-offset:2px}
 @media(max-width:1300px){
  .tax-intro{grid-template-columns:1fr}
- .tax-figure{width:min(300px,100%);justify-self:center}
+
  .tax-columns{grid-template-columns:170px minmax(0,1fr)}
 }
 @media(max-width:800px){
@@ -1039,6 +1049,322 @@ function scene(big=false){
  return `<div class="board ${L===0?'jacket':''} ${edit?'experiment':''}"><div class="toptools">${high||'<span class="boardCaption">'+icon(edit?'sliders-horizontal':'scan')+(edit?'实验预览':'课堂图示')+'</span>'}${btn(big?'close':'zoom',icon(big?'minimize':'maximize'),'tool',big?'收起大图':'放大查看')}</div><div class="scene">${svg(art,'0 0 800 540','role="img" aria-label="'+current().title+'，'+(edit?current().lab:current().steps[k][0])+'示意图"')}${points}</div><div class="bottomtools">${low}</div></div>`
 }
 
+const taxVisuals={
+ 'rain-shell':['从整件检查防雨构造','帽兜、门襟、袖口和接缝共同影响防护。','图中为一种防雨夹克示例，外观不能证明防水等级。'],
+ 'hardshell':['外套轮廓 + 面料剖面','典型 3L 硬壳将面布、功能层、背衬复合。','剖面层距放大，胶层省略。功能层也可采用涂层等构造。'],
+ 'softshell':['看活动结构，也看有无功能膜','图中示例采用弹力织物、立领和分割袖。','外观不能识别有膜或无膜，需查构造说明和测试。'],
+ 'laminate':['2L、2.5L、3L 分别数什么','数的是面料构造层，游离里布与面料分开。','典型构造示意，层厚与间距无比例关系，省略胶层。'],
+ 'three-in-one':['两件可拆，三种穿法','外套单穿 + 内层单穿 + 内外组合。','示例内层为抓绒，实际也可采用羽绒或合纤填充。'],
+ 'windbreaker':['轻薄、挡风、易收纳','图示风壳有全开拉链、弹力袖口和收紧下摆。','轻薄外观与拒水整理不能证明持续防雨能力。'],
+ 'polo':['翻领 + 局部前开襟 + 套头','Polo 属于品类，珠地属于组织，棉属于成分。','图中是典型短袖款，也有长袖、拉链门襟等变体。'],
+ 'tshirt':['针织套头上衣的典型结构','圆领短袖款与长袖款都可属于 T 恤。','示例为圆领款，领型、袖长和成分仍可变化。'],
+ 'shirt':['看全开门襟、领座和袖克夫','长袖衬衫的结构细节可分别记录。','典型机织衬衫正面示意，衬衫也有其他材料与结构。'],
+ 'sweatshirt':['卫衣可连帽，也可圆领','帽型与背面毛圈或起绒分属不同观察项目。','图示两种常见款式，罗纹收口并非所有款式都有。'],
+ 'sweater':['看线圈与组织，再读成分','针织衫可以是羊毛、棉、合纤或混纺。','纹理为简化示意，无法据此判断纤维成分。'],
+ 'cardigan':['前身能打开的针织上衣','V 领、前开襟和纽扣构成图中开衫。','开衫也可采用圆领、拉链和其他衣长。'],
+ 'jacket':['短外套是大类，结构继续细分','此处用牛仔夹克展示领、袋盖、分割和腰头。','牛仔夹克只是一种示例，夹克包含多种材料与款式。'],
+ 'blazer':['从翻驳领识别西装式结构','驳头、胸省、口袋与肩部共同塑造前身。','图示单件夹克，内衬、胸衬与垫肩需另行检查。'],
+ 'trench':['双排扣、腰带与长衣身','肩袢、挡风片和袖袢是常见细节。','典型战壕风衣示意，当代款式可简化部分元素。'],
+ 'padded':['填充物被分隔结构固定','面布与里布之间留出填充体积。','绗缝线不表示填充物一定是羽绒，也不提供保温等级。'],
+ 'trousers':['裤装的关键是双腿分开','腰头、前后裆、裤腿和脚口分区观察。','图示直筒长裤，腰位、长度和轮廓可继续细分。'],
+ 'jeans':['五袋与牛仔裤结构一起看','前插袋、表袋、后贴袋、育克和明线是常见线索。','示意典型五袋款，是否使用丹宁还需看材料。'],
+ 'skirt':['从腰部向下形成完整裙筒','长度与廓形是后续维度，图示为 A 字半裙。','半裙主体不分成两条裤腿，裤裙等需看内部结构。'],
+ 'dress':['上身与裙部连成一件','腰缝可连接上下裁片，也有通身裁剪。','图示有腰缝连衣裙，领袖、裙长和轮廓可变化。'],
+ 'jumpsuit':['上身与双裤腿连为一件','穿脱开口与躯干长度都是结构重点。','图示长裤版本，短裤版本常称 romper 或 playsuit。'],
+ 'bouffant':['蓬量从哪里来','腰部抽褶、多层网纱或内支撑可以组合。','右侧展开图仅示一种层次，蓬蓬裙没有唯一构造。'],
+ 'tutu':['芭蕾舞裙有不同轮廓','浪漫式常较长下垂，古典式可短硬向外伸展。','图示两类常见轮廓，舞台制作还有更多细分。'],
+ 'a-line':['向下展开，看整体外轮廓','腰部较窄，裙摆较宽，形成 A 字关系。','A 字可用于半裙、连衣裙和外套，不规定唯一纸样。'],
+ 'pleats':['规律折叠形成褶裥','顺褶和对褶的折叠方向与开口不同。','剖面为示意，褶宽、褶深、固定段应分别标注。'],
+ 'gathers':['长布边收进短拼接边','以 120 cm 收到 60 cm 为例，抽褶比为 2∶1。','长度为示例。实际蓬量还受材料刚度与重量影响。'],
+ 'wide-leg':['裤腿宽，仍需看具体尺寸','大腿、膝部、脚口分别观察与测量。','阔腿没有统一宽度阈值，图示不提供尺码标准。'],
+ 'oversized':['有意增加特定部位的体积','图示强调落肩、宽衣身和较宽袖筒。','虚线为同一人体参照，宽大版型没有统一松量。'],
+ 'dart':['收去楔形余量，得到立体形状','省腿缝合后，省量转化为立体塑形。','图为几何示意，省尖应与胸部突出点保留合适距离。'],
+ 'cotton':['从棉铃到扁平扭转的纤维','棉是纤维原料，可以进入多种纱线与织物。','右侧为放大的纵向形态示意，不作为显微鉴别证据。'],
+ 'wool':['卷曲与鳞片是观察线索','羊毛为动物纤维，细度与长度还需单独记录。','形态放大示意，不代表所有毛纤维，也无法量化手感。'],
+ 'knit':['纱线成圈，线圈相互串套','横列与纵行是观察针织结构的两个方向。','线圈路径为简化教学示意，非可直接编织的组织图。'],
+ 'pique':['珠地先看凹凸组织感','Polo 常用针织珠地，颗粒来自织物结构。','图为针织珠地表面示意，实际有单珠地、双珠地等组织。'],
+ 'denim':['经面斜纹 + 经、纬色差','典型丹宁正面经纱显色较多，反面更浅。','此处示一种靛蓝经纱、浅色纬纱的常见外观。'],
+ 'oxford':['成组交织带来篮纹颗粒','牛津纺常见成组纱线形成的篮纹变化。','图为篮纹外观示意，实际纱支、并纱与组织可不同。'],
+ 'tulle':['先辨认通透的网眼','纱线围成网孔，孔形、尺寸和挺度可变化。','示意一种六角网孔，网纱不一定全是六角结构。'],
+ 'fleece':['底布上形成蓬松绒层','表面绒毛提高厚度并容纳静止空气。','剖面示意，实际材料可为单面、双面或格状抓绒。'],
+ 'polka':['波点先看圆点与重复排列','同一中心距下，点径越大，几何覆盖越高。','图示为隔行错位圆点。尺寸是图案规格，不是屏幕实物尺寸。'],
+ 'stripe':['条宽、方向与循环一起看','横条、竖条、斜条是图案的方向变化。','三块纹样为方向示例，工艺可为色织、印花等。'],
+ 'check':['两组线带交叉形成格状纹样','窗格与维希格的线带密度、色块关系不同。','这里示两种纹样外观，不能由图案推定工艺或历史来源。'],
+ 'floral':['花、叶、枝是图案主题','同一花卉主题可采用散点或连续枝蔓排列。','自绘纹样示例，花卉可以用印花、提花或刺绣实现。'],
+ 'jacquard':['在织造或针织时形成花纹','选纱与交织变化可以生成颜色或组织起伏。','放大网格只示交织关系变化，并非可上机的组织图。'],
+ 'workwear':['按用途检查口袋与加固','图示以多袋工作夹克和裤装组成工装搭配。','工装风格不证明职业防护能力，需按工种核对要求。'],
+ 'sportswear':['按活动需求选择结构','图示运动上衣与束口裤，观察活动与通风部位。','示意运动装搭配，外观无法证明速干或专业运动性能。'],
+ 'formal':['场合决定具体着装规范','西装套装与长礼服是两种常见造型语境。','图示非完整礼仪规则，商务、婚礼与晚宴要求应分别核对。'],
+ 'ivy':['看组合中的学院风线索','纽扣领衬衫、针织开衫与卡其裤可形成组合。','这是常见搭配示例，单件服装不能确定历史归属。']
+}
+
+function taxArtHelpers(prefix){
+ const navy='#344f64',green='#597c68',rust='#bd7659',outline='#3c504b',cream='#faf7ec'
+ const stroke=(d,c=outline,w=2)=>line(d,c,w,'stroke-linecap="round" stroke-linejoin="round"')
+ const fill=(d,c)=>stroked(d,c,outline,1.8)
+ const text=(x,y,s,size=20,c=outline,anchor='middle')=>label(x,y,s,size,c,anchor)
+ const dot=(x,y,r=3,c=rust)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+ const call=(x,y,title,sub,tx,ty,right=false)=>{
+  const edge=right?x-10:x+112,anchor='start'
+  return stroke(`M${tx} ${ty}L${edge} ${ty}V${y-7}`,green,1.3)+dot(tx,ty)+text(x,y,title,20,outline,anchor)+(sub?text(x,y+24,sub,16,'#6b7569',anchor):'')
+ }
+ const buttons=(x,ys,r=3)=>ys.map(y=>dot(x,y,r,cream)+`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${outline}" stroke-width="1"/>`).join('')
+ const collar=()=>fill('M-26 5L0 26L-21 43L-39 17Z',cream)+fill('M26 5L0 26L21 43L39 17Z',cream)
+ const hood=()=>fill('M-32 17Q-45-22 0-28Q45-22 32 17L17 40H-17Z','#79968a')+fill('M-23 15Q-25-12 0-15Q25-12 23 15L0 36Z','#344f4b')
+ const pocket=(x,y,w=35,h=34)=>fill(`M${x} ${y}h${w}v${h-7}l-${w/2} 7l-${w/2}-7Z`,'#ffffff18')+stroke(`M${x} ${y+7}h${w}`,'#d9dac1',1.4)
+ const rib=(x,y,w,h=13)=>rect(x,y,w,h,2,'#526a5d')+Array.from({length:Math.floor(w/5)},(_,i)=>stroke(`M${x+3+i*5} ${y+2}v${h-4}`,'#b6c1a8',.9)).join('')
+ const longBody='M-27 0L-69 17L-106 157L-77 168L-53 75L-60 214Q0 225 60 214L53 75L77 168L106 157L69 17L27 0Q0 17-27 0Z'
+ const shortBody='M-26 0L-66 13L-102 65L-73 86L-51 58L-57 197Q0 208 57 197L51 58L73 86L102 65L66 13L26 0Q0 18-26 0Z'
+ const top=(kind,color=green)=>{
+  const short=['polo','tshirt'].includes(kind),long=['trench'].includes(kind)
+  let d=long?'M-27 0L-67 18L-105 151L-80 163L-54 75L-67 297Q0 310 67 297L54 75L80 163L105 151L67 18L27 0Q0 16-27 0Z':short?shortBody:longBody
+  if(kind==='blazer')d='M-26 0L-63 15L-102 173L-78 181L-48 72L-49 121L-65 223L-10 229L0 209L10 229L65 223L49 121L48 72L78 181L102 173L63 15L26 0Q0 14-26 0Z'
+  if(kind==='oversized')d='M-28 0L-87 10L-134 123L-100 142L-71 76L-76 218Q0 232 76 218L71 76L100 142L134 123L87 10L28 0Q0 19-28 0Z'
+  let art=fill(d,color)+stroke(short?'M-66 13Q-50 26-51 58M66 13Q50 26 51 58':'M-69 17Q-49 32-53 75M69 17Q49 32 53 75','#ffffff66',1.5)
+  if(['tshirt','tshirt-long','sweater','sweatshirt','oversized'].includes(kind))art+=stroke('M-26 0Q0 43 26 0','#334b49',5)+stroke('M-26 2Q0 41 26 2','#ced2b9',2)
+  if(kind==='polo')art+=collar()+rect(-5,26,10,48,1,cream)+buttons(0,[38,52,66],2.5)+stroke('M-57 183v14M57 183v14','#253e35',2)
+  if(['shirt','jacket','workwear'].includes(kind))art+=collar()+rect(-5,29,10,174,0,'#ffffff25')+stroke('M0 29V213')+buttons(0,[50,79,108,137,166,195])+rect(-100,151,23,13,1,color)+rect(77,151,23,13,1,color)+buttons(-89,[159],2)+buttons(89,[159],2)
+  if(kind==='shirt')art+=pocket(-43,55,28,31)+stroke('M-48 155L-45 198M48 155L45 198','#b7afa0',1)
+  if(kind==='jacket')art+=pocket(-47,53,34,45)+pocket(13,53,34,45)+stroke('M-56 42H56M-12 54L-27 206M12 54L27 206','#e0c291',1.6)+rect(-60,205,120,14,1,color)+stroke('M-60 208H60M-60 217H60','#e0c291',1.2)+buttons(0,[213],3)
+  if(kind==='workwear')art+=pocket(-47,51,34,42)+pocket(13,51,34,42)+pocket(-49,132,37,49)+pocket(12,132,37,49)
+  if(['rain-shell','hardshell','windbreaker','hoodie'].includes(kind))art+=hood()
+  if(['rain-shell','hardshell','softshell','windbreaker','padded','fleece'].includes(kind)){
+   if(!['rain-shell','hardshell','windbreaker'].includes(kind))art+=fill('M-28 4V-12Q0-5 28-12V4L0 31Z',color)
+   art+=stroke('M0 29V216','#263f41',5)+stroke('M0 29V215','#b2c8b9',1)+stroke('M-43 115L-32 159M43 115L32 159','#253e46',3)+rib(-99,151,21,11)+rib(78,151,21,11)
+  }
+  if(kind==='rain-shell'||kind==='hardshell')art+=stroke('M-53 72L-35 92L-34 199M53 72L35 92L34 199','#c0ccb6',3)+stroke('M-18 49V87','#213f43',3)+dot(-18,87,3,cream)
+  if(kind==='windbreaker')art+=stroke('M-52 85Q0 112 52 85','#d3d9ba',1.5)+stroke('M-55 205Q0 219 55 205','#4d736d',3)
+  if(kind==='softshell')art+=stroke('M-66 32Q-38 72-45 109M66 32Q38 72 45 109M-83 91L-67 114M83 91L67 114','#cad1bd',2)
+  if(kind==='hoodie')art+=fill('M-35 137L-50 179H50L35 137Z','#ffffff18')+stroke('M-35 137L-26 165M35 137L26 165')+stroke('M-12 40V91M12 40V91',cream,2)
+  if(kind==='sweatshirt'||kind==='hoodie'||kind==='sweater')art+=rib(-60,205,120)+rib(-100,154,23)+rib(77,154,23)
+  if(kind==='sweater'||kind==='cardigan'){
+   for(let x=-42;x<=42;x+=12)for(let y=55;y<196;y+=13)art+=stroke(`M${x-4} ${y}l4 5l4-5`,'#e7d5b266',1.2)
+  }
+  if(kind==='cardigan')art+=fill('M-26 0L0 69L26 0L34 5L7 75V217H-7V75L-34 5Z','#3d6051')+buttons(0,[88,113,138,163,188])+pocket(-49,135,31,38)+pocket(18,135,31,38)
+  if(kind==='padded')for(let y=47;y<210;y+=26)art+=stroke(`M-55 ${y}Q0 ${y+12} 55 ${y}`,'#b0bec2',2)
+  if(kind==='fleece')for(let x=-46;x<50;x+=11)for(let y=45;y<204;y+=12)art+=stroke(`M${x} ${y}q4-5 8 0`,'#eee3bc88',1.2)
+  if(kind==='blazer')art+=fill('M-26 0L-39 34L-22 49L-38 63L0 121L-4 57Z','#809488')+fill('M26 0L39 34L22 49L38 63L0 121L4 57Z','#809488')+stroke('M-37 51L0 121M37 51L0 121','#ecdfc4',1)+buttons(5,[130,158])+stroke('M-46 151h29M18 151h29M22 61h25',cream,3)+stroke('M-23 91L-29 133M23 91L29 133','#3c5648',1.4)
+  if(kind==='trench')art+=collar()+fill('M-62 20L-15 45L-38 81L-58 75Z','#af9d79')+fill('M-26 9L0 58L-33 92L-44 49Z','#e3d7b7')+fill('M26 9L0 58L33 92L44 49Z','#e3d7b7')+buttons(-18,[90,120,175,210],4)+buttons(18,[90,120,175,210],4)+rect(-56,133,112,14,2,'#a88d63')+rect(-8,131,24,18,1,'none','stroke="#594c3c" stroke-width="3"')+stroke('M-69 20l25-11M69 20L44 9M-98 141l22 8M98 141l-22 8','#665c47',5)
+  return art
+ }
+ const pants=(kind='trousers',color=navy)=>{
+  const wide=kind==='wide-leg',w=wide?82:54
+  let a=fill(`M-54 0H54L62 63L${w} 224H12L0 83L-12 224H-${w}L-62 63Z`,color)+rect(-54,0,108,14,1,'#ffffff20')+stroke('M-54 14H54M0 15V60Q12 62 14 42','#cfccb6',1.3)+buttons(9,[7],2.5)
+  if(kind==='jeans')a+=stroke('M-45 16Q-38 55-16 47M45 16Q38 55 16 47M29 19V37H44M-17 0V14M17 0V14','#e3b673',2)+dot(-40,21,2,'#d6ae78')+dot(40,21,2,'#d6ae78')
+  else a+=stroke('M-47 17L-33 44M47 17L33 44','#c2c4b7',1.5)
+  return a+stroke(`M-13 214H-${w-2}M13 214H${w-2}`,'#ffffff55',1.3)
+ }
+ const skirt=(kind='a-line',color=rust)=>{
+  const full=kind==='bouffant',pleat=kind==='pleats'
+  let a=fill(full?'M-44 0H44Q85 25 120 106Q134 144 131 172Q0 224-131 172Q-134 144-120 106Q-85 25-44 0Z':'M-44 0H44L98 189Q0 214-98 189Z',color)+rect(-44,-5,88,15,2,'#9d654f')
+  if(full)for(let x=-36;x<=36;x+=12)a+=stroke(`M${x} 10Q${x*2} 66 ${x*3} 176`,'#eedac788',1.5)
+  if(pleat)for(let x=-36;x<=36;x+=12)a+=stroke(`M${x} 10L${x*2.25} 193L${x*2.25+9} 196L${x+4} 10`,'#f6d9b0',1.2)
+  return a
+ }
+ const dress=()=>fill('M-20 0L-49 12L-67 64L-42 77L-31 47L-37 107L-106 269Q0 301 106 269L37 107L31 47L42 77L67 64L49 12L20 0Q0 21-20 0Z',rust)+stroke('M-37 107H37M-20 1Q0 36 20 1','#f0ddbf',3)+stroke('M-20 58L-25 98M20 58L25 98','#8c5b50',1.5)
+ const swatch=(id,content,x=115,y=80,w=370,h=235)=>`<defs><clipPath id="${prefix}-${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></clipPath></defs>`+rect(x,y,w,h,10,cream)+`<g clip-path="url(#${prefix}-${id})">${content}</g>`+rect(x,y,w,h,10,'none','stroke="#b7c0af" stroke-width="1.6"')
+ return {navy,green,rust,outline,cream,stroke,fill,text,dot,call,buttons,top,pants,skirt,dress,swatch}
+}
+
+function taxDrawing(id,prefix){
+ const {navy,green,rust,outline,cream,stroke,fill,text,dot,call,buttons,top,pants,skirt,dress,swatch}=taxArtHelpers(prefix)
+ const at=(s,x=300,y=103,scale=1)=>group(s,`translate(${x} ${y}) scale(${scale})`)
+ let a=''
+ switch(id){
+ case 'polo':
+  return at(top('polo'))+call(26,112,'翻领','围绕领口翻折',273,119)+call(431,181,'局部前开襟','到胸前为止',306,160,true)+call(28,288,'下摆侧衩','常见细节之一',244,291)
+ case 'tshirt':
+  return at(top('tshirt','#bd7659'))+at(top('tshirt-long','#8297a1'),478,244,.39)+text(478,346,'长袖示例',17)+call(29,133,'圆领','针织领边',299,120)+call(438,146,'短袖','也有长袖款',388,167,true)+call(27,284,'套头衣身','前身无全开门襟',258,261)
+ case 'shirt':
+  return at(top('shirt','#a4b5ad'),285,91)+call(24,109,'领与领座','包围颈部',285,105)+call(434,182,'全开门襟','贯通前身',287,201,true)+call(24,287,'袖克夫','长袖袖口部件',195,248)
+ case 'sweatshirt':
+  return at(top('hoodie','#c29c78'),175,97,.91)+at(top('sweatshirt','#7e9a8b'),433,97,.91)+text(175,343,'连帽款 hoodie',20)+text(433,343,'圆领款 crewneck',20)+text(301,377,'共同观察针织衣身与收口',19)
+ case 'sweater':
+  return at(top('sweater','#af8969'),280,90)+call(25,118,'针织衣身','可见线圈纹理',251,181)+call(438,275,'罗纹收口','常见于领袖下摆',321,302,true)+text(439,149,'成分另看标签',18)+text(439,176,'羊毛 / 棉 / 混纺',17)
+ case 'cardigan':
+  return at(top('cardigan','#7b9681'),290,90)+call(27,115,'V 领示例','其他领型也可',283,147)+call(435,241,'前开襟','可全部打开',291,230,true)+call(26,297,'贴袋','图中款式细节',256,248)
+ case 'jacket':
+  return at(top('jacket',navy),290,89)+call(24,113,'翻领与育克','图为牛仔夹克',259,133)+call(435,214,'胸袋与袋盖','常见明线加固',322,169,true)+call(28,296,'腰头','较短外套示例',256,302)
+ case 'blazer':
+  return at(top('blazer',green),292,80)+call(25,114,'翻驳领','领子与驳头',315,133)+call(433,245,'腰部塑形','省道与分割',269,197,true)+call(25,313,'下摆与开衩','开衩通常在后身',240,300)
+ case 'trench':
+  return at(top('trench','#c5b18c'),295,64,.94)+call(24,105,'肩袢','肩部带状部件',355,80)+call(435,204,'腰带','腰部可收束',317,198,true)+call(25,317,'双排扣','两列扣位',312,261)
+ case 'padded':
+  return at(top('padded',navy),214,97,.95)+call(27,110,'分隔结构','限制填充迁移',185,201)+text(441,104,'局部剖面',20)+fill('M365 160Q432 141 514 158L514 212Q433 195 365 215Z','#d0b28a')+stroke('M366 160Q432 141 514 158',navy,9)+stroke('M366 215Q433 195 514 212','#bec9be',6)+Array.from({length:8},(_,i)=>stroke(`M${373+i*17} 180q10-13 14 2t-8 13`,'#f8edd1',2)).join('')+text(440,250,'面布 / 填充 / 里布',18)+text(438,283,'填充成分另查',18)
+ case 'rain-shell':
+  return at(top('rain-shell',green),291,105)+call(26,89,'可调帽兜','观察脸部开口',290,94)+call(434,183,'前中开合','拉链与挡水设计',291,218,true)+call(25,286,'袖口与下摆','减少开口进水',198,267)+text(300,367,'接缝内侧还需检查压胶或其他密封',19)
+ case 'hardshell':
+  return at(top('hardshell',navy),150,128,.76)+text(150,330,'防护外套示例',18)+text(423,95,'典型 3L 剖面',20)+rect(340,128,168,29,4,green)+rect(340,184,168,9,2,rust)+rect(340,227,168,24,3,'#c3ccba')+text(424,149,'面布',17,'#fff')+text(424,178,'功能层',18)+text(424,274,'背衬',18)+stroke('M310 198H278',rust,2)+text(419,322,'层合结构需查资料',17)
+ case 'softshell':
+  return at(top('softshell','#849887'),188,113,.85)+text(437,104,'构造先分两类',20)+rect(349,140,176,43,5,'#a9b59d')+text(437,168,'无膜织物示例',18)+rect(349,216,176,29,4,green)+rect(349,247,176,7,1,rust)+rect(349,256,176,21,3,'#bdc8ac')+text(437,308,'有膜复合示例',18)+stroke('M115 309H253M115 309l10-6m-10 6l10 6M253 309l-10-6m10 6l-10 6',rust,2)+text(181,345,'活动与弹性',19)
+ case 'windbreaker':
+  return at(top('windbreaker','#a7b3a2'),239,109,.95)+call(28,89,'轻薄帽型','按需遮挡风',239,92)+call(435,188,'全开拉链','调节开口',239,207,true)+rect(392,259,93,57,15,'#7e9a8b')+stroke('M396 263Q441 277 481 262','#d2dac4',2)+stroke('M482 270q24 4 13 28',outline,2)+text(440,343,'收纳示意',18)
+ case 'laminate':{
+  const xs=[103,300,497],names=['2L','2.5L','3L']
+  xs.forEach((x,i)=>{
+   a+=text(x,101,names[i],28,green)+rect(x-77,133,154,29,3,green)+text(x,154,'面布',18,'#fff')+rect(x-77,185,154,10,2,rust)+text(x,222,'功能层',18)
+   if(i===0)a+=stroke(`M${x-72} 277q12-16 24 0t24 0t24 0t24 0t24 0`,'#a5b498',6)+text(x,317,'游离里布',19)+text(x,344,'与面料分开',17)
+   if(i===1)a+=Array.from({length:9},(_,j)=>dot(x-65+j*16,265,4,'#bba381')).join('')+text(x,317,'内面保护印层',19)
+   if(i===2)a+=rect(x-77,253,154,28,3,'#c2cdb6')+text(x,317,'复合背衬',19)
+  });return a
+ }
+ case 'three-in-one':
+  return at(top('rain-shell',navy),108,145,.62)+at(top('fleece','#b78760'),303,145,.62)+at(top('rain-shell',green),495,145,.62)+at(fill('M-21 18V-8Q0 0 21-8V18L0 34Z','#b78760'),495,145,.62)+text(108,106,'外套单穿',21)+text(303,106,'内层单穿',21)+text(495,106,'组合穿着',21)+text(206,222,'+',28)+text(399,222,'→',28)+text(300,340,'通过拉链、扣袢等连接并拆卸',20)
+ case 'trousers':
+  return at(pants(),300,104)+call(28,123,'腰头','决定腰口位置',270,112)+call(435,232,'前裆部位','与后裆共同构成',305,179,true)+call(29,319,'脚口','裤腿下端开口',262,324)
+ case 'wide-leg':
+  return at(pants('wide-leg','#829594'),288,106)+stroke('M221 232H355M221 232l9-6m-9 6l9 6M355 232l-9-6m9 6l-9 6','#eedcb8',2)+call(27,115,'腰部合适','宽量集中于裤腿',251,129)+call(435,256,'裤腿展开','逐部位看尺寸',340,263,true)+text(287,361,'膝围与脚口也要分别测量',19)
+ case 'jeans':
+  return at(pants('jeans'),201,109)+at(fill('M-53 0H53L60 98H-60Z',navy)+stroke('M-53 13L0 36L53 13','#e3b673',2)+stroke('M0 36V97','#e3b673',2)+fill('M-45 42h32v33l-16 8l-16-8Z','#45667f')+fill('M13 42h32v33l-16 8l-16-8Z','#45667f'),447,170)+text(203,93,'正面',19)+text(447,144,'后腰局部',19)+text(202,356,'前插袋 + 表袋',19)+text(447,303,'后贴袋 + 育克',19)+text(447,333,'共五袋的典型配置',17)
+ case 'skirt':
+  return at(skirt('a-line'),301,122)+call(27,120,'腰口','半裙起始部位',277,129)+call(435,243,'侧缝','连接前后裙片',373,273,true)+call(28,320,'裙摆','下缘形成裙筒',279,328)
+ case 'dress':
+  return at(dress(),293,70,.92)+call(26,115,'上身','领口与袖部',260,108)+call(436,194,'腰缝','图中上下片相接',304,169,true)+call(28,318,'裙部','与上身连成一件',244,290)
+ case 'jumpsuit':
+  return at(fill('M-20 0L-48 12L-69 65L-42 78L-31 48L-40 108H40L31 48L42 78L69 65L48 12L20 0Q0 25-20 0Z',green)+stroke('M0 25V105',cream,2),294,70)+at(pants('trousers',green),294,178,.82)+call(27,113,'穿脱开口','图为前开襟',294,133)+call(435,230,'连身连接','腰部可设接缝',320,177,true)+call(27,326,'两条裤腿','区分下部结构',263,307)
+ case 'bouffant':
+  return at(skirt('bouffant','#c68878'),171,146,.83)+text(171,112,'蓬量外观',21)+text(443,112,'一种内部层次',21)+at(fill('M-38 0H38L91 175Q0 212-91 175Z','#e4b9a5')+fill('M-32 16H32L77 168Q0 200-77 168Z','#f6ddbf')+fill('M-25 30H25L63 161Q0 190-63 161Z','#c9cdb6')+stroke('M-25 30L-55 151Q0 172 55 151L25 30','#8a977b',3),443,149,.86)+text(171,356,'腰部抽褶可增加布量',18)+text(443,350,'面层 / 网纱 / 支撑层',18)
+ case 'tutu':
+  return at(fill('M-19 0H19L22 61H-22Z','#b692a4')+fill('M-22 61H22L81 222Q0 245-81 222Z','#dccbd4')+stroke('M-16 65L-46 224M16 65L46 224M0 63V232','#f4e6e5',2),172,91)+at(fill('M-19 0H19L22 61H-22Z','#829b93')+fill('M-22 61H22L111 103Q0 146-111 103Z','#b5cbc2')+stroke('M-20 64L-94 106M20 64L94 106M0 65V129','#edf0df',2),438,91)+text(172,359,'浪漫式',22)+text(438,273,'古典式的一种',22)+text(438,306,'短硬、向外伸展',18)
+ case 'a-line':
+  return at(skirt(),301,130)+stroke('M248 140L191 334M354 140L411 334',green,3)+stroke('M191 351H411M191 345v12M411 345v12',green,1.4)+text(302,382,'上窄下宽的外轮廓',20)+call(25,142,'腰部','较窄',264,130)+call(439,268,'向下展开','不要求腰部抽褶',391,301,true)
+ case 'pleats':
+  return at(skirt('pleats','#af8769'),158,119,.9)+text(158,344,'裙面规律褶线',20)+text(442,95,'局部剖面',20)+stroke('M344 167H396V153H371V163H448V149H423V159H499',rust,3)+text(441,202,'顺褶',20)+stroke('M344 276H410V265H382V271H444V265H416V276H494',green,3)+text(441,319,'对褶',20)
+ case 'gathers':{
+  a=rect(62,117,475,61,3,'#d0a184')+stroke('M63 127H536','#fff2d7',2)+text(300,101,'抽褶前布边 120 cm',22)+stroke('M300 196V226M300 226l-8-10m8 10l8-10',green,2)
+  a+=fill('M179 253Q300 243 421 253L482 326Q300 369 118 326Z','#ca9478')
+  for(let x=184;x<420;x+=13)a+=stroke(`M${x} 253q-8 25 ${(x-300)*.3} 76`,'#f1d5ba',2)
+  return a+stroke('M179 250Q300 261 421 250','#835d4b',5)+text(300,388,'拼接边 60 cm · 抽褶比 2∶1',22)
+ }
+ case 'oversized':
+  return at(top('oversized','#a1ad91'),298,96)+at(line('M-26 0L-55 17L-82 145M26 0L55 17L82 145M-45 68V202H45V68','#574d48',2,'stroke-dasharray="6 5"'),298,96)+call(25,89,'落肩','肩缝下移',222,125)+call(436,230,'宽衣身','有意增加横向量',372,259,true)+text(298,356,'深色虚线为同一人体参照',18)
+ case 'dart':
+  return text(164,103,'缝合前的省道',22)+fill('M68 151Q139 137 226 158L244 307Q152 335 65 308Z','#d5bda0')+fill('M129 314L157 171L191 317Z','#eecab0')+stroke('M129 314L157 171L191 317',rust,3)+stroke('M157 173V307',outline,1.3)+dot(157,171,4)+text(154,356,'两条省腿缝合',19)+text(300,233,'→',28)+text(450,103,'缝合后形成体积',22)+fill('M367 153Q430 119 500 152Q527 185 501 302Q432 330 362 299Q386 232 367 153Z','#bd9f7f')+stroke('M433 174Q411 235 421 316',rust,3)+stroke('M376 216Q428 156 506 218','#ecddc3',2)+text(439,357,'省尖指向塑形区域',18)
+ case 'cotton':{
+  a=stroke('M106 321Q151 265 163 198M135 287Q94 265 83 229M156 236Q202 223 222 177',green,7)+fill('M144 281Q83 310 73 271Q99 247 144 281Z','#85996e')
+  for(const [x,y] of [[156,175],[99,204],[208,150]])a+=fill(`M${x-24} ${y+29}L${x} ${y+8}L${x+29} ${y+25}L${x+3} ${y+47}Z`,'#9b7756')+`<circle cx="${x-15}" cy="${y}" r="23" fill="#fffdf1" stroke="#c8c5af"/><circle cx="${x+16}" cy="${y}" r="24" fill="#fffdf1" stroke="#c8c5af"/><circle cx="${x}" cy="${y-21}" r="22" fill="#fffdf1" stroke="#c8c5af"/>`
+  a+=text(157,357,'棉铃与棉纤维',21)+text(429,100,'纤维纵向放大',21)
+  for(let i=0;i<3;i++)a+=fill(`M${364+i*58} 141q45 24 0 48t0 49t0 51l21 10q-44-29 0-53t0-49t0-46Z`,'#e4d5b0')
+  return a+text(428,345,'扁平、带天然扭转',19)
+ }
+ case 'wool':{
+  a=text(159,99,'卷曲纤维示意',21)
+  for(let i=0;i<5;i++)a+=stroke(`M65 ${146+i*33}q25-40 49 0t49 0t49 0t49 0`,'#b09571',4)
+  a+=text(437,99,'表面鳞片放大',21)+fill('M394 124Q437 106 480 124V326Q437 343 394 326Z','#ddc49c')
+  for(let y=147;y<315;y+=32)a+=stroke(`M395 ${y}q40 40 85 0M407 ${y+10}v9M464 ${y+10}v9`,'#96795b',2)
+  return a+text(159,354,'卷曲形态',20)+text(438,367,'鳞片边缘',20)
+ }
+ case 'knit':{
+  for(let row=0;row<6;row++){
+   const y=100+row*39
+   let yarn=`M105 ${y+37}`
+   for(let col=0;col<8;col++){
+    const x=129+col*49
+    yarn+=`L${x-21} ${y+37}C${x-23} ${y+24} ${x-9} ${y+18} ${x-10} ${y+7}C${x-13} ${y-13} ${x+13} ${y-13} ${x+10} ${y+7}C${x+9} ${y+18} ${x+23} ${y+24} ${x+21} ${y+37}`
+   }
+   a+=stroke(yarn,cream,10)+stroke(yarn,row%2?rust:'#a58465',6)
+  }
+  return swatch('knit',a,99,78,404,260)+stroke('M106 358H501M536 99V331',green,2)+text(300,389,'横列 →',20)+text(541,354,'纵行',18)
+ }
+ case 'pique':{
+  for(let row=0;row<11;row++)for(let col=0;col<17;col++){
+   const x=123+col*22+(row%2)*11,y=91+row*22
+   a+=fill(`M${x} ${y}l8 6l-2 10l-10 1l-5-9Z`,row%2?'#c5cbb0':'#afbb9d')+stroke(`M${x-5} ${y+3}l5-2l5 4`,'#eef0d7',2)
+  }
+  return swatch('pique',a)+text(300,354,'组织造成的凹凸颗粒',22)+text(300,383,'需要结合线圈结构观察',18)
+ }
+ case 'denim':{
+  const patch=(x,y,w,h,c)=>{
+   let s=rect(x,y,w,h,8,c)
+   for(let n=-h;n<w;n+=11)s+=stroke(`M${x+n} ${y+h}l${h}-${h}`,'#c2c5ba',4)
+   return s
+  }
+  a=swatch('front',patch(50,117,236,187,navy),50,117,236,187)+swatch('back',patch(319,117,236,187,'#c6cabc'),319,117,236,187)
+  return a+text(168,96,'正面较深',22)+text(438,96,'反面较浅',22)+text(300,355,'连续斜向纹路 · 典型经面斜纹外观',21)
+ }
+ case 'oxford':{
+  for(let y=83;y<330;y+=36)for(let x=104;x<500;x+=36){
+   const even=((x-104)/36+(y-83)/36)%2===0
+   a+=rect(x,y,36,36,0,even?'#8399a2':'#ede4ce')
+   a+=even?stroke(`M${x+10} ${y}v36M${x+24} ${y}v36`,'#c3d1ce',3):stroke(`M${x} ${y+10}h36M${x} ${y+24}h36`,'#c9bfa5',3)
+  }
+  return swatch('oxford',a)+text(300,355,'成组纱线交织，呈篮纹颗粒',21)
+ }
+ case 'tulle':{
+  for(let row=0;row<9;row++)for(let col=0;col<14;col++){
+   const x=105+col*30,y=80+row*34.64+(col%2)*17.32
+   a+=stroke(`M${x-20} ${y}l10-17.32h20l10 17.32l-10 17.32h-20Z`,'#a99f91',1.8)
+  }
+  return swatch('net',a)+text(300,355,'纱线围成的网孔',22)+text(300,383,'空隙使底层颜色透出',18)
+ }
+ case 'fleece':{
+  a=at(top('fleece','#bda278'),151,111,.85)+text(434,99,'局部剖面',21)+rect(347,266,186,27,2,'#a7906d')
+  for(let i=0;i<24;i++){
+   let x=350+i*7.4
+   a+=stroke(`M${x} 267q-16-30 4-46t-7-36q23-15 14-27`,'#ccb791',2.6)
+  }
+  return a+text(440,329,'底布 + 蓬松绒层',20)+text(156,329,'抓绒上衣示例',18)
+ }
+ case 'polka':{
+  const r=taxDots/2,step=24,scale=1.55,x0=101,y0=89
+  let dots=''
+  for(let row=0;row<7;row++)for(let col=0;col<11;col++)dots+=dot(x0+(col*step+(row%2)*12)*scale,y0+row*step*scale,r*scale,navy)
+  a=swatch('dots',rect(84,71,432,270,5,'#f4e9d2')+dots,84,71,432,270)
+  a+=stroke('M139 78H176M139 72v12M176 72v12',rust,1.4)+rect(195,92,291,48,5,'#fffaf0ed')+text(340,123,'点径 '+taxDots+' mm · 中心距 24 mm',20)
+  return a+text(300,374,'隔行错位 12 mm · 几何面积占比 '+(Math.PI*r*r/(step*step)*100).toFixed(1)+'%',21)
+ }
+ case 'stripe':{
+  const names=['横条','竖条','斜条']
+  for(let k=0;k<3;k++){
+   let s=''
+   const x=31+k*194
+   for(let n=-180;n<350;n+=32)s+=k===0?rect(x,n+100,150,12,0,navy):k===1?rect(x+n,114,12,200,0,navy):stroke(`M${x+n} 114l-200 200`,navy,12)
+   a+=swatch('stripe'+k,s,x,114,150,200)+text(x+75,95,names[k],22)
+  }
+  return a+text(300,365,'还要记录条宽、色序与重复周期',21)
+ }
+ case 'check':{
+  let window='',gingham=''
+  for(let n=0;n<6;n++)window+=rect(39+n*48,124,3,197,0,navy)+rect(39,124+n*48,226,3,0,navy)
+  for(let n=0;n<8;n++)gingham+=rect(335+n*28,124,14,197,0,'#9c5b5088')+rect(335,124+n*28,226,14,0,'#9c5b5088')
+  return swatch('window',window,39,124,226,197)+swatch('gingham',gingham,335,124,226,197)+text(152,101,'窗格示例',22)+text(447,101,'维希格示例',22)+text(300,363,'观察经纬线带与交叉处的色块',21)
+ }
+ case 'floral':{
+  const flower=(x,y,s)=>at(stroke('M0 34Q-6 5 12-32',green,3)+fill('M-4 12Q-32-7-27 17Q-12 30-4 12Z','#9cad7f')+fill('M1-2Q26-28 28-3Q17 12 1-2Z',green)+[0,60,120,180,240,300].map(r=>group('<ellipse cx="0" cy="-17" rx="10" ry="17" fill="#cc907b" stroke="#a9725b" stroke-width="1"/>',`translate(10 -32) rotate(${r})`)).join('')+dot(10,-32,8,'#d4b25f'),x,y,s)
+  for(let row=0;row<3;row++)for(let col=0;col<4;col++)a+=flower(137+col*100+(row%2)*40,138+row*89,.63)
+  return swatch('flower',a,83,77,434,257)+text(300,372,'这里是散点花卉，主题与工艺分开记录',20)
+ }
+ case 'jacquard':{
+  let design=''
+  for(let row=0;row<10;row++)for(let col=0;col<15;col++){
+   const petal=(Math.abs(col-7)+Math.abs(row-5)<5)||(col===7&&row>5)
+   design+=rect(110+col*25,88+row*25,24,24,0,petal?'#bd8d65':'#d7dbc3')+stroke(`M${114+col*25} ${93+row*25}${petal?'h16':'v15'}`,petal?'#f3d7ae':'#aab695',2)
+  }
+  return swatch('jacquard',design,110,88,375,250)+text(300,369,'图案区域改变交织关系 · 形成花纹',20)
+ }
+ case 'workwear':
+  return at(top('workwear','#8b9674'),200,82,.7)+at(pants('trousers','#b39b72'),200,229,.52)+call(348,116,'多袋与袋盖','按工作需求布置',181,197,true)+call(349,254,'裤腿与受力区','检查活动与加固',222,286,true)
+ case 'sportswear':
+  return at(top('windbreaker','#799995'),212,79,.7)+at(pants('trousers',navy),212,225,.55)+stroke('M184 342H206M218 342H241',cream,7)+call(362,115,'通风与开口','按强度调节',211,166,true)+call(362,258,'活动部位','检查伸展和摩擦',229,294,true)
+ case 'formal':
+  return at(top('blazer',navy),173,83,.7)+at(pants('trousers',navy),173,240,.5)+at(fill('M-22 0L-39 11L-28 39L-35 103H35L28 39L39 11L22 0Q0 26-22 0Z',rust)+fill('M-35 103H35L106 330Q0 350-106 330Z',rust)+stroke('M-35 103H35',cream,2),429,70,.86)+stroke('M155 85L173 125L191 85',cream,6)+stroke('M173 90v34',rust,5)+text(173,382,'西装套装示例',21)+text(429,382,'长礼服示例',21)
+ case 'ivy':
+  return at(top('cardigan',navy),220,79,.7)+at(fill('M-24 0L0 48L24 0L15-4L0 19L-15-4Z',cream)+buttons(-13,[5],2)+buttons(13,[5],2),220,86,.7)+at(pants('trousers','#bba17d'),220,235,.52)+call(373,99,'纽扣领衬衫','叠穿在内',211,100,true)+call(373,207,'针织开衫','前开襟中层',217,186,true)+call(373,303,'卡其裤示例','观察整套组合',236,303,true)
+ default:throw new Error('Missing taxonomy drawing '+id)
+ }
+}
+
+function taxonomyArt(id,large=false){
+ const [heading,summary,limit]=taxVisuals[id],prefix='tax-art-'+id+(large?'-large':''),{text}=taxArtHelpers(prefix)
+ const scene=rect(0,0,600,425,16,'#f3f2e8')+rect(0,0,600,51,0,'#e4ebdf')+text(300,33,heading,23,'#345748')+taxDrawing(id,prefix)+line('M25 409H575','#c3cbb8',1)
+ return `<figure class="tax-figure" data-term="${id}">${svg('<title id="'+prefix+'-title">'+heading+'</title><desc id="'+prefix+'-desc">'+summary+' '+limit+'</desc>'+scene,'0 0 600 425','role="img" aria-labelledby="'+prefix+'-title '+prefix+'-desc"')}<figcaption><strong>${summary}</strong><span>${limit}</span></figcaption></figure>`
+}
+function taxonomyZoom(){
+ modal.className='tax-zoom'
+ modal.innerHTML='<div class="linehead"><h2>'+taxItems.find(t=>t.id===taxSelected).name+' · 辨认图解</h2>'+btn('close',icon('x'),'x','关闭图解')+'</div><div class="tax-zoom-scroll">'+taxonomyArt(taxSelected,true)+'</div><p class="help">窄屏可横向滑动查看完整图解。</p>'
+ modal.showModal()
+}
+
 const taxGroups=[
  ['all','全部术语','先认维度，再看具体单品。'],
  ['garment','单品品类','按覆盖部位、穿着方式与基本结构描述。上装、下装、连身装是常用入口。'],
@@ -1146,49 +1472,11 @@ function taxonomyList(){
  const list=$('#tax-list'),active=list.querySelector('.selected')
  if(active)list.scrollTop=active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2
 }
-function taxonomyArt(id){
- let a='',caption='结构示意 · 非实物比例'
- if(id==='polo'){
- a=group(tee('#7b9b85',87,185,79),'translate(150 20)scale(.76)')+
- stroked('M125 21L150 50L139 64L113 39Z M175 21L150 50L161 64L187 39Z','#c6d1bc')+
- rect(146,48,8,49,1,'#dbe0cb')+[58,73,88].map(y=>'<circle cx="150" cy="'+y+'" r="2" fill="#4c6259"/>').join('')+
- line('M198 44L239 37','#496359',1.4)+label(246,39,'翻领',11,'#315040')+
- line('M157 79L234 83','#496359',1.4)+label(249,86,'短门襟',11,'#315040')
- }else if(id==='rain-shell'||id==='hardshell'||id==='softshell'){
- const hard=id!=='softshell'
- a=rect(30,33,240,29,6,'#648878')+rect(30,hard?92:82,240,hard?9:36,3,hard?'#d39c69':'#b0c2a3')+
- (hard?rect(30,129,240,19,4,'#d6ddd0'):'')+
- label(150,23,hard?'典型 3L 构造':'无膜双层织物的一种例子',15,'#315040')+
- label(150,53,'面布',12,'white')+
- label(150,hard?84:105,hard?'功能膜':'较柔软的背面',12,'#315040')+
- (hard?label(150,169,'背衬',12,'#315040'):label(150,153,'也可有膜、带绒或混合构造',12,'#315040'))
- caption='剖面层距为展示而放大 · 性能需测试'
- }else if(id==='bouffant'||id==='tutu'){
- a=stroked('M111 22H189L254 153Q150 194 46 153Z','#e4b5a3','#946b62')+
- stroked('M117 37L224 153Q150 177 76 153Z','#f5d8c5','#ba9a88')+
- [0,1,2,3,4,5,6].map(i=>line('M'+(117+i*11)+' 37L'+(76+i*25)+' 155','#fff4e5',1.4)).join('')+
- rect(109,16,82,15,3,'#89745e')+line('M60 143L26 115','#785c51',1.3)+label(36,106,'多层',12)+
- label(150,192,'蓬量可来自抽褶、材料或内支撑',12)
- }else if(id==='polka'){
- const r=taxDots/2,step=24
- a=rect(12,12,276,172,5,'#f2e8d1')
- for(let y=28,row=0;y<180;y+=step,row++)for(let x=24+(row%2)*12;x<287;x+=step)a+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#354f62"/>'
- caption='点径 '+taxDots+' mm · 中心距 24 mm · 面积占比 '+(Math.PI*r*r/(step*step)*100).toFixed(1)+'%'
- }else if(['skirt','dress','a-line','pleats','gathers'].includes(id)){
- a=stroked('M113 27H187L244 161Q150 177 56 161Z','#cfad83')+rect(112,21,76,14,2,'#8b7053')
- }else if(['trousers','jeans','wide-leg','jumpsuit'].includes(id)){
- a=group(pants('#647c8e'),'translate(150 14)scale(.64)')
- }else{
- a=group(tee('#9caa8a',92,194,83),'translate(150 24)scale(.74)')
- caption='通用上衣示意 · 具体结构以词条说明为准'
- }
- return `<figure class="tax-figure">${svg(a,'0 0 300 204','role="img" aria-label="'+caption+'"')}<figcaption>${caption}</figcaption></figure>`
-}
 function taxonomyDetail(){
  const t=taxItems.find(t=>t.id===taxSelected),g=taxGroups.find(g=>g[0]===t.group)
  const guides=taxGuides[t.id]||[]
  $('#tax-detail').innerHTML=`<div class="tax-detail-head"><div><small>${g[1]}</small><h2>${t.name}</h2><em lang="en">${t.en}</em></div><a class="link" href="#taxonomy/${t.id}">词条直达链接 ↗</a></div>
- <div class="tax-intro">${taxonomyArt(t.id)}<div><p>${t.definition}</p><h3>观察与辨别</h3><p>${t.check}</p>
+ <div class="tax-intro"><div class="tax-visual">${taxonomyArt(t.id)}${btn('tax-zoom',icon('maximize')+'放大图解','tax-enlarge')}</div><div><p>${t.definition}</p><h3>观察与辨别</h3><p>${t.check}</p>
  ${t.id==='polka'?'<div class="seg" aria-label="改变波点直径">'+[4,8,12].map(n=>btn('tax-dot:'+n,n+' mm',taxDots===n?'on':'','',taxDots===n)).join('')+'</div>':''}</div></div>
  ${guides.map(([h,p])=>'<section class="tax-guide"><h3>'+h+'</h3><p>'+p+'</p></section>').join('')}
  <div class="tax-related"><h3>接着辨认</h3><div>${t.related.map(id=>{const r=taxItems.find(r=>r.id===id);return '<a href="#taxonomy/'+id+'">'+r.name+'</a>'}).join('')}</div></div>
@@ -1420,6 +1708,7 @@ document.addEventListener('click',e=>{
  if(!command)return
  const [op,x,y]=command.split(':'),n=+x,id=x||ref()
  switch(op){
+ case 'tax-zoom':return taxonomyZoom()
  case 'tax-open':return openTaxonomy(x||taxSelected)
  case 'tax-group':
  taxGroup=x;taxonomy()
