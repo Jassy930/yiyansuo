@@ -278,6 +278,76 @@ summary,.handout a{color:var(--green);font-weight:600;cursor:pointer}
  .handout td{border:0;padding:7px 6px}
  .handout td:last-child{color:#57665e;padding-top:0;margin-bottom:8px}
 }
+.rail .cards{min-height:0}
+.topic-toggle{margin-top:10px;border-top:1px solid var(--line);padding:13px 9px 4px;justify-content:flex-start;flex-shrink:0;color:var(--green);text-align:left}
+.topic-toggle>span{display:flex;flex-direction:column}.topic-toggle small{font-size:11px;letter-spacing:1px}.topic-toggle b{font-size:15px}
+.topic-toggle.on{background:#e4efe7;border-radius:9px}.topic-toggle .i{width:26px;height:26px}
+.taxonomy .headline{padding-bottom:12px}
+.tax-lead{color:#536157;line-height:1.9;max-width:750px}
+.tax-decompose{margin:20px 0;padding:20px 24px;background:#f1f4ec}
+.tax-decompose .linehead{margin:0 0 14px;gap:12px}
+.tax-decompose h2{font-size:18px}
+.tax-decompose .seg{flex-shrink:0}
+#tax-example h3{font:600 22px var(--serif);margin-bottom:12px}
+#tax-example>div{display:flex;flex-wrap:wrap;gap:9px}
+#tax-example span{display:flex;flex-direction:column;gap:3px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 16px}
+#tax-example small{font-size:12px}
+.tax-filters>.seg{flex-wrap:wrap;background:none;border:0;padding:0;gap:6px}
+.tax-filters>.seg button{padding:8px 13px;border:1px solid var(--line);background:var(--paper)}
+.tax-filters>.seg button.on{background:var(--green);color:white;border-color:var(--green)}
+.tax-filters>p{font-size:14px;color:var(--muted);margin:9px 0 12px}
+.tax-filters>.search{display:inline-flex;width:min(430px,100%);margin-bottom:14px}
+#tax-count{display:inline-block;margin:0 0 12px 14px;font-family:var(--mono);font-size:12px}
+.tax-columns{display:grid;grid-template-columns:190px minmax(0,1fr);gap:17px;align-items:start}
+#tax-list{display:flex;flex-direction:column;height:auto;gap:4px;margin:0;max-height:720px;overflow:auto;scrollbar-width:thin;padding:0 3px}
+.tax-term{padding:12px 13px;text-decoration:none;color:var(--ink);border-radius:10px;border:1px solid transparent;display:flex;flex-direction:column;gap:4px}
+.tax-term small{font-size:12px}.tax-term b{font-size:15px}
+.tax-term:hover{background:#ecf1e9}
+.tax-term.selected{background:#e4efe7;border-color:#abc0b1;color:var(--green)}
+#tax-detail{padding:24px;scroll-margin-top:62px}
+.tax-detail-head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:17px}
+.tax-detail-head h2{font:700 31px var(--serif);margin:3px 0}
+.tax-detail-head em{color:var(--muted);font:italic 17px Georgia,serif}
+.tax-detail-head .link{font-size:12px;flex-shrink:0;text-decoration:none}
+.tax-intro{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(230px,1fr);gap:24px}
+.tax-intro h3,.tax-guide h3,.tax-related h3{font-size:17px;margin:18px 0 7px}
+.tax-intro h3{margin-top:15px}
+.tax-intro p,.tax-guide p{font-size:15px;color:#45574b;line-height:1.85}
+.tax-figure{margin:0;background:#f0f1e9;border-radius:12px;padding:14px;align-self:start}
+.tax-figure svg{width:100%;height:auto}
+.tax-figure figcaption{font-size:12px;line-height:1.7;color:var(--muted);text-align:center}
+.tax-guide{border-top:1px solid var(--line);margin-top:18px}
+.tax-related>div{display:flex;flex-wrap:wrap;gap:8px}
+.tax-related a{color:var(--green);background:#eef3e9;padding:7px 11px;border-radius:7px;font-size:14px;text-decoration:none}
+.tax-footer{display:flex;flex-direction:column;align-items:start;gap:9px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.tax-footer small{font-size:13px}
+.tax-sources{margin-top:20px;font-size:14px}
+.tax-sources a{color:var(--green)}
+a:focus-visible,summary:focus-visible{outline:3px solid #d8863b;outline-offset:2px}
+@media(max-width:1300px){
+ .tax-intro{grid-template-columns:1fr}
+ .tax-figure{width:min(300px,100%);justify-self:center}
+ .tax-columns{grid-template-columns:170px minmax(0,1fr)}
+}
+@media(max-width:800px){
+ .tax-columns{grid-template-columns:150px minmax(0,1fr)}
+ #tax-detail{padding:18px}
+ .tax-detail-head{flex-direction:column;gap:5px}
+ .tax-decompose{padding:17px}
+}
+@media(max-width:560px){
+ .tax-columns{grid-template-columns:1fr}
+ #tax-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:244px;background:#eff1ea;border-radius:12px;padding:8px}
+ .tax-term{padding:9px}
+ .tax-term small{font-size:11px}
+ #tax-count{margin-left:0}
+ .tax-detail-head{flex-direction:row}
+ .tax-detail-head h2{font-size:27px}
+ #tax-detail{scroll-margin-top:58px}
+ .tax-decompose .linehead{flex-wrap:wrap}
+ .tax-decompose .seg button{padding:6px 10px}
+ .tax-intro{gap:13px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -969,6 +1039,187 @@ function scene(big=false){
  return `<div class="board ${L===0?'jacket':''} ${edit?'experiment':''}"><div class="toptools">${high||'<span class="boardCaption">'+icon(edit?'sliders-horizontal':'scan')+(edit?'实验预览':'课堂图示')+'</span>'}${btn(big?'close':'zoom',icon(big?'minimize':'maximize'),'tool',big?'收起大图':'放大查看')}</div><div class="scene">${svg(art,'0 0 800 540','role="img" aria-label="'+current().title+'，'+(edit?current().lab:current().steps[k][0])+'示意图"')}${points}</div><div class="bottomtools">${low}</div></div>`
 }
 
+const taxGroups=[
+ ['all','全部术语','先认维度，再看具体单品。'],
+ ['garment','单品品类','按覆盖部位、穿着方式与基本结构描述。上装、下装、连身装是常用入口。'],
+ ['shell','壳类与构造','描述防护取向、面料复合或内外组合。还要查测试方法和整件结构。'],
+ ['shape','廓形与细节','描述体积、松量、线条、领袖与褶裥。一种廓形可用于多种单品。'],
+ ['fabric','纤维与面料','棉、羊毛是纤维，针织、机织是成形方式，丹宁、珠地等还涉及组织与外观。'],
+ ['pattern','图案与纹样','描述图形、尺度与排列。印花、提花、绣花是实现它的方法。'],
+ ['context','用途与风格','描述使用场景或造型语境。功能要求需以结构和测试单独确认。']
+]
+const taxItems=[
+ ['rain-shell','冲锋衣','Technical outdoor shell','shell','中文户外市场常用的防护外套名称。典型产品以挡风、防雨和水蒸气传递为目标，可采用硬壳构造，也会遇到内外组合或较宽泛的商业命名。','确认防雨范围、接缝密封、帽兜与门襟，再核对试验方法及适用标准。仅凭名称或防泼水水珠无法确定性能。','hardshell softshell three-in-one windbreaker',[6,2]],
+ ['hardshell','硬壳','Hardshell','shell','通常指以防风、防水透湿为重点的壳层，常由面布与功能膜或涂层结合。名称中的“硬”不提供弯曲刚度或防护等级的统一数值。','查看复合构造、静水压及接缝密封。典型无保温填充硬壳需要按环境另配中层，柔软手感的面料也可能用于硬壳。','rain-shell softshell laminate',[6,2]],
+ ['softshell','软壳','Softshell','shell','强调活动自由、弹性与透气舒适的壳类服装。常见致密弹力织物、双层织物或复合材料，可有薄绒背面，也有不带绒版本。','区分无膜与有膜构造，检查空气透过、泼水与防水证据。有膜软壳也可能防水，但同类产品表现跨度很大。','hardshell windbreaker fleece',[6,2]],
+ ['laminate','2L / 2.5L / 3L','Laminate construction','shell','描述防护面料的层合构造。2L 常为面布与功能层复合、另设游离里布，2.5L 在内面加保护印层，3L 将面布、功能层和背衬结合。','这里的 L 指面料构造层，不对应穿了几件衣服。防水与透湿还受具体材料和工艺影响，不能只按层数排名。','hardshell three-in-one',[1,2]],
+ ['three-in-one','三合一','3-in-1 jacket','shell','可拆卸外套与内层的组合，内外各自单穿或一起穿，形成三种使用方式。内层可为抓绒或填充保温服。','这是整件的组合方式。外套仍需分别核对防护构造，内层单独核对保温与湿态表现。','laminate fleece padded',[6,1]],
+ ['windbreaker','风衣 / 防风薄外套','Windbreaker','garment','这里指轻薄防风外套，中文也常叫风壳。通常以轻量、可收纳和减小空气穿透为目标，可带表面拒水整理。','先确认商家所说“风衣”是 windbreaker 还是较长的 trench coat。轻薄防风结构对持续降雨的保护需另证。','trench rain-shell softshell',[6,2]],
+ ['polo','Polo 衫','Polo shirt','garment','典型结构是翻领、局部前开襟、套头穿着，常见针织面料与短袖。珠地组织很常见，也有平针、长袖、拉链门襟等变体。','分别记领型、门襟、袖长、组织、成分和松量。Polo 名称不能确定为纯棉、珠地或某个品牌。','tshirt shirt pique',[0,0]],
+ ['tshirt','T 恤','T-shirt','garment','常见针织套头上衣。圆领、短袖是典型组合，V 领、长袖、落肩等属于常见变化。','看领口加固、肩缝、布身组织和克重。T 恤的单品名称不规定成分，也不等于所有套头衣。','polo sweatshirt knit',[1,2]],
+ ['shirt','衬衫','Shirt','garment','典型款式有领、袖和前开襟，常见机织布。女装衬衫与宽泛的 blouse 有部分重叠，领袖和开合方式可有变化。','比较领座、门襟、袖克夫、过肩与省量，注明具体结构，避免从“衬衫”二字推定面料。','polo oxford jacket',[0,0]],
+ ['sweatshirt','卫衣','Sweatshirt / hoodie','garment','通常用较厚针织物制作的休闲上衣，可为毛圈或起绒背面。连帽款常称 hoodie，无帽圆领也属于卫衣。','区分毛圈与起绒，观察罗纹收口、帽结构和拼缝。加绒是材料处理，连帽是结构。','knit fleece cardigan',[1,2]],
+ ['sweater','毛衫 / 针织衫','Sweater','garment','按成形方法和款式称呼的针织上衣，可为套头或开衫。中文“毛衣”常泛指此类，不足以证明羊毛含量。','看纤维成分、纱线、针织组织与成形缝。棉、合纤或混纺也能做针织衫。','cardigan wool knit',[1,1]],
+ ['cardigan','开衫','Cardigan','garment','具有前开口的针织上衣，常以纽扣或拉链扣合。长短、领型、厚薄和松量均可变化。','区分前开襟结构与面料成分。开衫也可以承担中层功能。','sweater sweatshirt',[6,1]],
+ ['jacket','夹克','Jacket','garment','相对较短的外套大类，可包含牛仔夹克、飞行夹克和壳类夹克等。不同体系对夹克与大衣的长度边界有所差异。','写清衣长、前开合、领袖、口袋和下摆。名称过宽时需继续细分。','blazer trench denim',[0,5]],
+ ['blazer','西装式夹克','Blazer / tailored jacket','garment','以翻驳领、结构化衣身等为常见特征的外套，可有衬布、垫肩和里布。西装套装还要求上下装的配套关系。','辨认驳头、胸衬、肩部、开衩及口袋。单独一件西装式夹克不构成一整套 suit。','jacket dart',[0,7]],
+ ['trench','战壕风衣','Trench coat','garment','一种有历史来源的外套类型，典型元素包括双排扣、腰带、肩袢和挡风片。当代款式可删减元素。','把外观引用与原本防候功能分开记录。与 windbreaker 共用中文“风衣”时应补充英文或结构说明。','windbreaker jacket',[5,0]],
+ ['padded','填充保温服 / 羽绒服','Insulated jacket','garment','用填充物与面里布形成保温结构。羽绒服属于其中一类，另有合纤絮片等保温服。','羽绒需连同绒子含量、充绒量、蓬松度和分隔结构评价。单个蓬松度数值不能替代整件保温表现。','fleece three-in-one',[6,1]],
+ ['trousers','裤装','Trousers','garment','分别包覆双腿的下装大类。可按长度、腰位、裤腿轮廓、面料和用途进一步细分。','牛仔裤主要按面料及款式传统命名，阔腿裤按轮廓，短裤按长度，这些描述可组合。','jeans wide-leg',[2,1]],
+ ['jeans','牛仔裤','Jeans','garment','通常以丹宁布与牛仔裤结构制作，常见五袋、后育克、明线和受力点加固。当代也有不同袋型和面料变体。','查看组织、成分、弹性与裁片结构。“牛仔蓝”颜色本身不足以识别丹宁。','denim trousers',[1,2]],
+ ['skirt','半裙','Skirt','garment','从腰部或髋部向下覆盖下身的服装，主体不分成两条独立裤腿。可按腰位、长度、轮廓和结构细分。','A 字、直筒、百褶、蓬蓬可描述半裙，也能出现在连衣裙的裙部。','dress bouffant a-line pleats',[2,2]],
+ ['dress','连衣裙','Dress','garment','上身与裙部连成一件的服装，可通过腰缝连接，也可通身裁剪。裙长、袖领、腰位与裙部结构都是后续分类轴。','连身装还包括连体裤。看到“一件式”需继续确认下部是裙还是裤。','skirt jumpsuit bouffant',[0,7]],
+ ['jumpsuit','连体裤','Jumpsuit','garment','上衣与裤装连成一件的服装，短裤版本常称 romper 或 playsuit。可用于工作服或日常、礼服等场景。','检查穿脱开口与坐姿所需躯干长度，避免只比较腰围和裤长。','trousers dress workwear',[2,2]],
+ ['bouffant','蓬蓬裙','Full / bouffant skirt','shape','强调向外扩张、具有蓬量的裙部外观。可见于半裙或连衣裙，可由抽褶、多层薄纱、挺括布料、衬裙或裙撑形成。','“蓬蓬”没有唯一纸样或材料。翻看内层，分别记录面层、支撑层、腰部吃量与裙摆周长。','tutu tulle a-line pleats',[2,2]],
+ ['tutu','芭蕾舞裙','Tutu','garment','芭蕾服装中的裙部或服装类型。常见柔软下垂的浪漫式与短硬向外伸展的古典式，两者结构和长度不同。','日常蓬蓬纱裙不自动具有特定舞台用途。舞裙需结合舞种、动作与制作传统描述。','bouffant tulle',[5,2]],
+ ['a-line','A 字','A-line','shape','从上向下逐渐展开的轮廓关系，可用于裙、连衣裙和外套。展开程度与起始位置需进一步说明。','A 字外轮廓可用分割、斜裁或整片放摆等方式实现，不必在腰部抽褶。','bouffant skirt',[2,2]],
+ ['pleats','百褶 / 褶裥','Pleats','shape','通过面料折叠形成有方向与深度的褶，可有顺褶、对褶、工字褶等。“百褶”在商业命名中常指密集规律褶裥。','记录褶宽、褶深、方向、固定段与回弹。褶裥的外观和保持性还依赖热定形、纤维和整理。','gathers skirt',[0,7]],
+ ['gathers','抽褶','Gathers','shape','把较长的布边收拢到较短的拼接边，形成细密、不必逐褶固定的皱褶与体积。常见于腰部、袖山和育克下方。','抽褶量可用抽褶前后长度比描述，实际蓬量还受面料刚度与重力影响。','bouffant pleats',[0,6]],
+ ['wide-leg','阔腿','Wide-leg','shape','裤腿横向宽度较大的轮廓，可与高腰、低腰、九分或全长组合。各品牌没有统一宽度阈值。','分别看大腿围、膝围、脚口、裆深与裤长。阔腿和整体加大尺码应分别记录。','trousers jeans oversized',[2,1]],
+ ['oversized','宽大版型','Oversized','shape','相对于目标人体和常规比例，有意增加某些部位体积或长度的造型设计。可通过落肩、宽衣身、大袖等组合实现。','需要知道目标人体与尺寸分配。直接买大几码可能同时改变领围、袖长等非目标部位。','wide-leg dart',[2,1]],
+ ['dart','省道','Dart','shape','收去楔形余量、使平面裁片贴合立体体积的结构方法。可用于胸部、腰部和肩部，也可转移到分割缝。','标出省尖、省长、省量和缝合方向。省道属于塑形结构，可与多种轮廓共存。','dress blazer',[0,7]],
+ ['cotton','棉','Cotton','fabric','天然纤维素纤维，是原料维度的名称。可制成平针、珠地、丹宁、牛津纺等许多织物。','成分百分比之外，再查纱线、织物结构和整理。纯棉产品之间的挺垂、耐用与缩水仍可不同。','pique denim oxford',[1,0]],
+ ['wool','羊毛','Wool','fabric','来自动物的天然蛋白质纤维，纤维细度、长度、纱线和后整理都会改变触感与服用表现。','区别羊毛成分与“毛呢外观”。常规羊毛织物的毡缩风险也不能只凭手感排除。','sweater knit',[1,0]],
+ ['knit','针织','Knitted fabric','fabric','通过线圈串套成形的织物大类，包含经编与纬编。平针、罗纹、毛圈等属于进一步组织区分。','针织可采用多种纤维，也可通过紧密结构或复合形成较稳定的材料。弹性大小仍需测试。','sweater sweatshirt pique',[1,2]],
+ ['pique','珠地','Piqué / pique knit','fabric','Polo 衫语境下通常指表面带颗粒或凹凸效果的珠地针织组织。英文 piqué 在其他语境还可指凹凸的机织物。','先说明是针织珠地还是机织 piqué，再记录成分、克重和组织。结构形成的颗粒纹理与圆点印花分别描述。','polo knit polka',[1,2]],
+ ['denim','丹宁 / 牛仔布','Denim','fabric','典型为经面斜纹机织物，常见染色经纱与较浅纬纱配合。商业上存在多种成分、重量、弹性和染色变体。','辨认正反面、斜纹组织及经纬纱色，深蓝染色的其他布也可能外观接近。','jeans cotton',[1,2]],
+ ['oxford','牛津纺','Oxford cloth','fabric','衬衫常见的篮纹变化组织织物，常见成组经纱与纬纱形成颗粒感。可使用棉或混纺。','牛津纺是织物称谓，纽扣领是领部结构。细度、密度和整理仍需单独记。','shirt cotton',[5,1]],
+ ['tulle','薄纱 / 网纱','Tulle / net','fabric','tulle 常指轻薄细网眼纱，服装中的网纱还包含多种网眼结构，可用锦纶、涤纶、蚕丝等原料。','网纱、雪纺、欧根纱需要按结构区分。透明度相近时，挺度、网眼与抗勾丝性可能不同。','bouffant tutu',[1,2]],
+ ['fleece','抓绒','Fleece','fabric','户外语境常指经起绒形成蓬松表面的针织保温材料或相应服装，常见聚酯纤维。可有单面绒、双面绒、格状等。','抓绒上衣可作中层，也可在温和条件下外穿。空气穿透与耐磨需连同结构评价。','sweatshirt three-in-one padded',[6,1]],
+ ['polka','波点','Polka dots','pattern','由重复圆点构成的纹样，常见等大或近似等大的点按规则排列，也有变化设计。可以用于 Polo、衬衫、半裙等。','说明点径、横纵间距、错排方式、底色和对比度。实现工艺可为印花、提花或其他方法。','stripe check jacquard',[4,0]],
+ ['stripe','条纹','Stripes','pattern','由连续线带组成的图案，可为横条、竖条、斜条和不规则条纹。可由色纱组织、印花、拼接等产生。','记录条宽、间距、方向、色序与循环。对条裁剪还会影响用量和拼缝要求。','check polka',[7,1]],
+ ['check','格纹','Checks / plaid','pattern','由交叉线带或色块形成的格状图案。窗格、维希格、苏格兰格纹等可有不同构成和历史语境。','记录线带宽度、经纬色序和完整循环。看到格纹外观不等于已确认其织造方法或历史归属。','stripe jacquard',[5,0]],
+ ['floral','花卉纹','Floral pattern','pattern','以花、叶、枝等植物元素组成的纹样。写实、抽象、散点和连续枝蔓等排列均可见。','主题与实现方法分开记录。花卉可用印花、提花、刺绣或蕾丝形成。','jacquard polka',[4,0]],
+ ['jacquard','提花','Jacquard','fabric','利用织造或针织过程中的选择成形花纹的方法及相关织物称谓。可产生颜色和组织起伏等效果。','提花描述实现方式。圆点、格纹或花卉才描述图形内容，二者能同时成立。','polka check floral',[1,2]],
+ ['workwear','工装','Workwear','context','可以指实际工作服，也可指日常时装对劳动服装元素的借用。口袋、加固和耐磨布等需结合具体用途分析。','若承担职业防护，须核对专项要求与证明。工装风格名称本身不证明防护能力。','jumpsuit jacket',[5,0]],
+ ['sportswear','运动 / 运动风','Sportswear','context','功能性运动服按活动需求设计，运动风日常服可借用条纹、束口等外观元素。英语 sportswear 的历史用法还可包含休闲组合装。','先明确年代和语境，再区分真实运动场景的散热、动作范围与摩擦要求。','sweatshirt softshell',[5,2]],
+ ['formal','礼服 / 正装','Formalwear','context','按礼仪、场合及着装规范形成的使用类别。晚礼服、婚礼服装、商务正装之间仍需细分。','场合规定可能涉及成套关系、面料、颜色与配件。价格和品牌无法单独界定礼仪等级。','dress blazer',[5,1]],
+ ['ivy','学院风','Ivy / preppy references','context','与特定校园着装传统有关、又被当代市场扩展的风格语汇。常见纽扣领衬衫、针织开衫等组合线索。','一个领型或一件 Polo 不足以确认整套风格的历史来源，需要组合和资料。','polo oxford cardigan',[5,1]]
+].map(([id,name,en,group,definition,check,related,lesson])=>({id,name,en,group,definition,check,related:related.split(' '),lesson}))
+const taxGuides={
+ 'rain-shell':[
+ ['与软硬壳是什么关系','冲锋衣通常是中文产品类别或用途名称，硬壳和软壳更偏材料构造与性能取向。购买时把两层信息同时写清，例如“无保温填充、三层复合面料的防雨夹克”。同名产品未必使用相同技术。'],
+ ['防护评价的四个层次','面布拒水回答是否容易润湿。静水压回答试样承受水压的能力。透湿或蒸发阻力回答特定条件下的水蒸气传递。整件防雨还要看接缝、拉链、帽兜和开口。四项须分别核对。'],
+ ['学习次序','先看硬壳与软壳词条，再看 2L / 2.5L / 3L。材料基础在第 2 课，热湿原理在第 7 课，接缝与验收方法在第 4、9 课。']
+ ],
+ 'hardshell':[
+ ['2L、2.5L、3L 怎么读','图示以典型 3L 为例。面布抵御外部摩擦，功能层限制液态水穿过并允许一定水蒸气传递，背衬保护内面。复合使用的胶层等细节在示意中省略。'],
+ ['关于防水透湿','功能层可以采用不同膜材料或涂层技术。空气透过率与水蒸气透过并非同一指标。3L、厚手感或高价格都不足以单独证明更透湿、更耐用。'],
+ ['关于保暖','常见单壳产品没有专门保温填充，但其挡风能减少对流散热。保温仍需连同内搭、空气层、运动和环境判断。']
+ ],
+ 'softshell':[
+ ['先分清构造','无膜软壳常通过致密织造、纱线和整理兼顾挡风、透气与弹性。有膜软壳加入功能层，可能提高防风防水，同时改变空气交换与伸展表现。也有分区混合构造。'],
+ ['与硬壳的比较条件','在相似重量与用途下，常见无膜弹力软壳更重视活动与空气交换，典型硬壳更重视持续雨雪防护。比较具体产品时仍须同方法数据，不能套用单一排名。'],
+ ['选用示例','干冷、较高强度行进可考虑透气弹性构造，并根据天气保留防雨层。持续风雨中，应确认整件防水与接缝处理。这里只解释选择变量，不给野外安全保证。']
+ ],
+ 'polo':[
+ ['怎么从衣服上辨认','先找翻领，再看门襟是否只开到胸前，是否套头穿着。袖口和下摆有无罗纹、侧衩分别记录，不能用单个细节替代整个结构判断。'],
+ ['珠地 Polo 与纯棉 Polo','珠地属于组织，纯棉属于纤维成分。二者可以同时成立，也各自有其他组合。还需记录克重、纱线、缩水和领部稳定性。'],
+ ['命名示例','“藏青棉质珠地短袖 Polo，合体版型”依次包含颜色、纤维、组织、袖长、品类和适体取向。波点、条纹等图案可继续加在前面。']
+ ],
+ 'bouffant':[
+ ['至少三种形成方式','在腰部将大面积布抽褶，利用多层网纱及其弯曲刚度支撑，或在内侧加入衬裙与裙撑。它们可组合使用，也会带来不同重量、活动阻力和洗护要求。'],
+ ['与 A 字裙、百褶裙如何区分','A 字主要看整体从上到下展开的线条。百褶主要看重复折叠结构。蓬蓬主要看体积。它们可重叠，例如带规律褶裥的蓬量半裙。'],
+ ['与 tutu 的关系','tutu 有芭蕾舞台语境和特定制作传统。日常网纱蓬裙只凭蓬量外观，无法确定属于哪种芭蕾服。历史裙撑也只是支撑结构的一类。']
+ ],
+ 'polka':[
+ ['描述到可复做的程度','例示规格为点径 8 mm、横纵中心距 24 mm、相邻行错位 12 mm、米白底藏青点。必须注明间距是中心距还是边缘净距。'],
+ ['图案与工艺分别记','图案可用印花实现，也可通过织造、针织、刺绣形成。印花的圆点与珠地组织的凹凸颗粒分属图形和结构两个层次。'],
+ ['圆点尺寸小实验','可切换三种点径，中心距保持不变。重复单元中，圆点面积占比 = π × (点径 / 2)² ÷ 中心距²。比例只描述几何覆盖，不预测印花色差或穿着效果。']
+ ]
+}
+const taxSources=[
+ ['REI · How to Choose Rainwear','https://www.rei.com/learn/expert-advice/rainwear.html','用于查阅软壳、硬壳、混合壳与典型层合构造。商业选购文章中的性能比较仅作常见趋势，具体产品需看同条件测试。'],
+ ['FIT · Cage crinoline','https://fashionhistory.fitnyc.edu/cage-crinoline/','提供裙撑增加裙部体积的历史例子。其范围不覆盖全部当代蓬蓬裙。']
+]
+let taxGroup='all',taxQuery='',taxSelected='rain-shell',taxDots=8,taxExample=0
+const taxExamples=[
+ ['波点棉质珠地修身 Polo 衫',[['波点','pattern'],['棉质','fabric'],['珠地','fabric'],['修身','shape'],['Polo 衫','garment']]],
+ ['三层复合硬壳冲锋衣',[['三层复合','shell'],['硬壳','shell'],['冲锋衣','shell']]],
+ ['花卉提花蓬蓬连衣裙',[['花卉','pattern'],['提花','fabric'],['蓬蓬','shape'],['连衣裙','garment']]]
+]
+function taxonomyList(){
+ const q=taxQuery.trim().toLowerCase()
+ const items=taxItems.filter(t=>(taxGroup==='all'||taxGroup===t.group)&&[t.name,t.en,t.definition,t.check,...t.related].join(' ').toLowerCase().includes(q))
+ $('#tax-count').textContent=items.length+' / '+taxItems.length+' 个词条'
+ $('#tax-list').innerHTML=items.map(t=>`<a href="#taxonomy/${t.id}" class="tax-term ${t.id===taxSelected?'selected':''}" ${t.id===taxSelected?'aria-current="true"':''}><b>${t.name}</b><small lang="en">${t.en}</small></a>`).join('')||'<p class="help">没有匹配项，试试“壳”“裙”“Polo”或“波点”。</p>'
+ const list=$('#tax-list'),active=list.querySelector('.selected')
+ if(active)list.scrollTop=active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)/2
+}
+function taxonomyArt(id){
+ let a='',caption='结构示意 · 非实物比例'
+ if(id==='polo'){
+ a=group(tee('#7b9b85',87,185,79),'translate(150 20)scale(.76)')+
+ stroked('M125 21L150 50L139 64L113 39Z M175 21L150 50L161 64L187 39Z','#c6d1bc')+
+ rect(146,48,8,49,1,'#dbe0cb')+[58,73,88].map(y=>'<circle cx="150" cy="'+y+'" r="2" fill="#4c6259"/>').join('')+
+ line('M198 44L239 37','#496359',1.4)+label(246,39,'翻领',11,'#315040')+
+ line('M157 79L234 83','#496359',1.4)+label(249,86,'短门襟',11,'#315040')
+ }else if(id==='rain-shell'||id==='hardshell'||id==='softshell'){
+ const hard=id!=='softshell'
+ a=rect(30,33,240,29,6,'#648878')+rect(30,hard?92:82,240,hard?9:36,3,hard?'#d39c69':'#b0c2a3')+
+ (hard?rect(30,129,240,19,4,'#d6ddd0'):'')+
+ label(150,23,hard?'典型 3L 构造':'无膜双层织物的一种例子',15,'#315040')+
+ label(150,53,'面布',12,'white')+
+ label(150,hard?84:105,hard?'功能膜':'较柔软的背面',12,'#315040')+
+ (hard?label(150,169,'背衬',12,'#315040'):label(150,153,'也可有膜、带绒或混合构造',12,'#315040'))
+ caption='剖面层距为展示而放大 · 性能需测试'
+ }else if(id==='bouffant'||id==='tutu'){
+ a=stroked('M111 22H189L254 153Q150 194 46 153Z','#e4b5a3','#946b62')+
+ stroked('M117 37L224 153Q150 177 76 153Z','#f5d8c5','#ba9a88')+
+ [0,1,2,3,4,5,6].map(i=>line('M'+(117+i*11)+' 37L'+(76+i*25)+' 155','#fff4e5',1.4)).join('')+
+ rect(109,16,82,15,3,'#89745e')+line('M60 143L26 115','#785c51',1.3)+label(36,106,'多层',12)+
+ label(150,192,'蓬量可来自抽褶、材料或内支撑',12)
+ }else if(id==='polka'){
+ const r=taxDots/2,step=24
+ a=rect(12,12,276,172,5,'#f2e8d1')
+ for(let y=28,row=0;y<180;y+=step,row++)for(let x=24+(row%2)*12;x<287;x+=step)a+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#354f62"/>'
+ caption='点径 '+taxDots+' mm · 中心距 24 mm · 面积占比 '+(Math.PI*r*r/(step*step)*100).toFixed(1)+'%'
+ }else if(['skirt','dress','a-line','pleats','gathers'].includes(id)){
+ a=stroked('M113 27H187L244 161Q150 177 56 161Z','#cfad83')+rect(112,21,76,14,2,'#8b7053')
+ }else if(['trousers','jeans','wide-leg','jumpsuit'].includes(id)){
+ a=group(pants('#647c8e'),'translate(150 14)scale(.64)')
+ }else{
+ a=group(tee('#9caa8a',92,194,83),'translate(150 24)scale(.74)')
+ caption='通用上衣示意 · 具体结构以词条说明为准'
+ }
+ return `<figure class="tax-figure">${svg(a,'0 0 300 204','role="img" aria-label="'+caption+'"')}<figcaption>${caption}</figcaption></figure>`
+}
+function taxonomyDetail(){
+ const t=taxItems.find(t=>t.id===taxSelected),g=taxGroups.find(g=>g[0]===t.group)
+ const guides=taxGuides[t.id]||[]
+ $('#tax-detail').innerHTML=`<div class="tax-detail-head"><div><small>${g[1]}</small><h2>${t.name}</h2><em lang="en">${t.en}</em></div><a class="link" href="#taxonomy/${t.id}">词条直达链接 ↗</a></div>
+ <div class="tax-intro">${taxonomyArt(t.id)}<div><p>${t.definition}</p><h3>观察与辨别</h3><p>${t.check}</p>
+ ${t.id==='polka'?'<div class="seg" aria-label="改变波点直径">'+[4,8,12].map(n=>btn('tax-dot:'+n,n+' mm',taxDots===n?'on':'','',taxDots===n)).join('')+'</div>':''}</div></div>
+ ${guides.map(([h,p])=>'<section class="tax-guide"><h3>'+h+'</h3><p>'+p+'</p></section>').join('')}
+ <div class="tax-related"><h3>接着辨认</h3><div>${t.related.map(id=>{const r=taxItems.find(r=>r.id===id);return '<a href="#taxonomy/'+id+'">'+r.name+'</a>'}).join('')}</div></div>
+ <div class="tax-footer">${btn('jump:'+t.lesson.join(':'),icon('book-open')+'深入第 '+(t.lesson[0]+1)+' 课 · '+lessons[t.lesson[0]].unit,'outline')}
+ <small>先识别名称，再进入材料、结构和测试原理。</small></div>`
+}
+function taxonomyExamples(){
+ const [name,tokens]=taxExamples[taxExample]
+ $('#tax-example').innerHTML='<h3>'+name+'</h3><div>'+tokens.map(([word,group])=>'<span><b>'+word+'</b><small>'+taxGroups.find(g=>g[0]===group)[1]+'</small></span>').join('')+'</div>'
+}
+function taxonomy(){
+ main.innerHTML='<div class="classroom">'+(narrow.matches?btn('drawer',icon('layout-grid')+'课程路线','route-toggle'):sidebar())+
+ '<div class="lesson taxonomy">'+heading('<b>专题 01</b><span></span>分类与命名','看懂一件衣服的名称')+
+ '<p class="tax-lead">从单品、构造、廓形、材料、图案和用途六个维度读名称。一个商品可以同时属于多个维度，下面按主要含义索引。</p>'+
+ '<section class="block tax-decompose"><div class="linehead"><h2>把一个名字拆开读</h2><div class="seg">'+taxExamples.map((_,i)=>btn('tax-example:'+i,'例 '+(i+1),taxExample===i?'on':'','',taxExample===i)).join('')+'</div></div><div id="tax-example"></div></section>'+
+ '<section class="tax-browser" aria-label="服装分类词典"><div class="tax-filters"><div class="seg">'+taxGroups.map(([id,name])=>btn('tax-group:'+id,name,taxGroup===id?'on':'','',taxGroup===id)).join('')+'</div><p id="tax-group-help">'+taxGroups.find(g=>g[0]===taxGroup)[2]+'</p>'+
+ '<label class="search">'+icon('search')+'<input id="tax-query" type="search" placeholder="搜索名称，如 Polo、软壳、波点" aria-label="搜索服装分类"></label><small id="tax-count" role="status"></small></div>'+
+ '<div class="tax-columns"><nav id="tax-list" aria-label="分类词条"></nav><article class="block" id="tax-detail" tabindex="-1"></article></div></section>'+
+ '<details class="block tax-sources"><summary>分类边界与参考资料</summary><p>这是便于学习的多维分类框架，不代表所有品牌或国家使用同一套分类树。中文商业名称与英文名称可能有交叉，先写结构和用途，再核对标准。词条文字与简化示意由本课程编写。</p>'+taxSources.map(([h,url,s])=>'<p><a href="'+url+'" target="_blank" rel="noopener noreferrer">'+h+' ↗</a><br>'+s+'</p>').join('')+'</details></div></div>'
+ $('#tax-query').value=taxQuery
+ taxonomyExamples();taxonomyList();taxonomyDetail()
+}
+function openTaxonomy(id=taxSelected){
+ if(view!=='taxonomy'){taxGroup='all';taxQuery=''}
+ taxSelected=taxItems.some(t=>t.id===id)?id:'rain-shell'
+ if(modal.open)modal.close()
+ history.replaceState(null,'','#taxonomy/'+taxSelected)
+ show('taxonomy')
+}
+
+
 const $=s=>document.querySelector(s)
 const main=$('main'),modal=$('dialog')
 const narrow=matchMedia('(max-width: 739px)')
@@ -999,18 +1250,18 @@ function say(text){
 }
 function nav(){
  $('.logo').innerHTML=brand+'衣研所'
- $('nav').innerHTML=[['room','book-open','互动课堂'],['terms','library','知识图鉴'],['notes','notebook-pen','我的笔记']].map(([s,i,t])=>btn(s,icon(i)+t,(view===s||view==='map'&&s==='room')?'active':'','',view===s)).join('')
+ $('header nav').innerHTML=[['room','book-open','互动课堂'],['terms','library','知识图鉴'],['notes','notebook-pen','我的笔记']].map(([s,i,t])=>btn(s,icon(i)+t,(view===s||(view==='map'||view==='taxonomy')&&s==='room')?'active':'','',view===s)).join('')
  $('.progress').innerHTML=`<i style="--p:${done.length*10}%"></i>学习进度 <b>${done.length} / 10</b>`
 }
 function heading(meta,h,aside=''){
  return '<section class="headline"><div><div class="meta">'+meta+'</div><h1>'+h+'</h1></div>'+aside+'</section>'
 }
 function route(wide=false){
- return '<div class="cards '+(wide?'wide':'')+'">'+lessons.map((o,i)=>btn('lesson:'+i,thumbs[i]+`<span><small>LESSON ${two(i+1)}${done.includes(i)?icon('circle-check'):''}</small><b>${o.unit}</b>${wide?'<span>'+o.goal+'</span>':''}</span>`,'course '+(L===i?'active':''),'第 '+(i+1)+' 课，'+o.unit+(done.includes(i)?'，已完成':''))).join('')+'</div>'
+ return '<div class="cards '+(wide?'wide':'')+'">'+lessons.map((o,i)=>btn('lesson:'+i,thumbs[i]+`<span><small>LESSON ${two(i+1)}${done.includes(i)?icon('circle-check'):''}</small><b>${o.unit}</b>${wide?'<span>'+o.goal+'</span>':''}</span>`,'course '+(L===i&&view!=='taxonomy'?'active':''),'第 '+(i+1)+' 课，'+o.unit+(done.includes(i)?'，已完成':''))).join('')+'</div>'
 }
 function sidebar(){
  const action=narrow.matches?btn('close',icon('x'),'x','关闭课程路线'):btn('map',icon('layout-grid'),'x','查看课程总览')
- return '<aside class="rail" aria-label="课程路线"><div class="linehead"><h2>课程路线</h2>'+action+'</div>'+route()+'</aside>'
+ return '<aside class="rail" aria-label="课程路线"><div class="linehead"><h2>课程路线</h2>'+action+'</div>'+route()+btn('tax-open',icon('library')+'<span><small>专题 01</small><b>服装分类</b></span>','topic-toggle '+(view==='taxonomy'?'on':''))+'</aside>'
 }
 function highlightLesson(root){
  const active=root.querySelector('.rail .active')
@@ -1050,6 +1301,7 @@ modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()})
 narrow.addEventListener('change',()=>{
  if(modal.open&&modal.className==='drawer')modal.close()
  if(view==='room')room()
+ if(view==='taxonomy')taxonomy()
 })
 function tutor(){
  const on=stars.includes(ref()),{number,complete}=tests[L]
@@ -1088,6 +1340,11 @@ function quiz(){
 function glossary(query=''){
  let t=query.toLowerCase().trim(),items=terms.filter(({s,i})=>[...s,lessons[i].unit].some(a=>a.toLowerCase().includes(t)))
  $('.list').innerHTML=items.map(({s,i,j})=>`<details class="block"><summary>${s[0]}<span>${s[1]}</span></summary><p>${s[2]}</p>${t?s.slice(3).map((v,k)=>k%2===0&&(v+' '+s[k+4]).toLowerCase().includes(t)?'<p><b>'+v+'</b><br>'+s[k+4]+'</p>':'').join(''):''}${btn('jump:'+i+':'+j,icon('book-open')+'在「'+lessons[i].unit+'」中查看','link')}</details>`).join('')||'<p>没找到匹配的词条，试试“棉”“胸围”或“工艺”。</p>'
+ const extra=taxItems.filter(o=>[o.name,o.en,o.definition,o.check].join(' ').toLowerCase().includes(t))
+ if(extra.length){
+  if(!items.length)$('.list').innerHTML=''
+  $('.list').insertAdjacentHTML('beforeend',extra.map(o=>`<details class="block"><summary>${o.name}<span>${o.en}</span></summary><p>${o.definition}</p>${btn('tax-open:'+o.id,icon('library')+'在「服装分类」专题中查看','link')}</details>`).join(''))
+ }
 }
 function notebook(){
  const items=terms.filter(({id})=>notes[id]||stars.includes(id))
@@ -1095,12 +1352,14 @@ function notebook(){
 }
 function show(next=view){
  view=next;nav()
+ if(view!=='taxonomy'&&location.hash.startsWith('#taxonomy'))history.replaceState(null,'',location.pathname+location.search)
  if(view==='room')room()
+ if(view==='taxonomy')taxonomy()
  if(view==='map')main.innerHTML=heading('<b>专业基础</b><span></span>共 10 课','课程路线',btn('room','继续学习','primary'))+
  '<p class="objective">每课通过两道案例判断和一道计算题即可完成。'+(introDone.length?'已保留入门版的 '+introDone.length+' 课完成记录、笔记和收藏，专业版进度单独计算。':'学习进度与笔记保存在当前浏览器。')+'</p>'+route(true)
  if(view==='notes')main.innerHTML=notebook()
  if(view==='terms'){
- main.innerHTML=heading('<b>GLOSSARY</b><span></span>'+terms.length+' 个知识点','知识图鉴','<label class="search">'+icon('search')+'<input id="query" type="search" placeholder="搜索术语或课程，如「肩宽」" aria-label="搜索知识图鉴"></label>')+'<div class="list"></div>'
+ main.innerHTML=heading('<b>GLOSSARY</b><span></span>'+(terms.length+taxItems.length)+' 个词条','知识图鉴','<label class="search">'+icon('search')+'<input id="query" type="search" placeholder="搜索术语或品类，如「Polo」" aria-label="搜索知识图鉴"></label>')+'<div class="list"></div>'
  glossary()
  }
  window.scrollTo(0,0)
@@ -1149,6 +1408,7 @@ document.addEventListener('input',e=>{
  const el=e.target
  if(el.id==='value'){tests[L].input=el.value;$('#result').textContent='';return}
  if(el.id==='query')return glossary(el.value)
+ if(el.id==='tax-query'){taxQuery=el.value;taxonomyList();return}
  if(el.dataset.n===undefined)return
  const i=+el.dataset.n
  lab[L][i]=el.type==='checkbox'?+el.checked:+el.value
@@ -1160,6 +1420,12 @@ document.addEventListener('click',e=>{
  if(!command)return
  const [op,x,y]=command.split(':'),n=+x,id=x||ref()
  switch(op){
+ case 'tax-open':return openTaxonomy(x||taxSelected)
+ case 'tax-group':
+ taxGroup=x;taxonomy()
+ return
+ case 'tax-dot':taxDots=n;taxonomyDetail();return
+ case 'tax-example':taxExample=n;taxonomy();return
  case 'room':case 'map':case 'terms':case 'notes':return show(op)
  case 'drawer':
  modal.className='drawer';modal.innerHTML=sidebar();modal.showModal()
@@ -1202,7 +1468,21 @@ document.addEventListener('click',e=>{
  }
  redraw()
 })
+const initialHash=location.hash
 enter(L)
+if(initialHash.startsWith('#taxonomy')){
+ openTaxonomy(initialHash.split('/')[1])
+ if(initialHash.includes('/'))$('#tax-detail').scrollIntoView({block:'start'})
+}
+window.addEventListener('hashchange',()=>{
+ if(!location.hash.startsWith('#taxonomy')){if(view==='taxonomy')show('room');return}
+ const id=location.hash.split('/')[1]
+ if(view!=='taxonomy')return openTaxonomy(id)
+ taxSelected=taxItems.some(t=>t.id===id)?id:'rain-shell'
+ taxonomyList();taxonomyDetail()
+ $('#tax-detail').focus({preventScroll:true})
+ if(narrow.matches)$('#tax-detail').scrollIntoView({block:'start'})
+})
 if(!technical&&introDone.length)say('入门版记录已保留，专业课进度单独计算')
 
 </script>
