@@ -1066,6 +1066,7 @@ const taxVisuals={
  'draping':['人台定型 → 修整纸样 → 样衣验证','用布料探索体积，再转成可重复制作的纸样。','图示省略部分操作。样衣需要在目标人体上做静态与动态验证。'],
  'rain-shell':['从整件检查防雨构造','帽兜、门襟、袖口和接缝共同影响防护。','图中为一种防雨夹克示例，外观不能证明防水等级。'],
  'hardshell':['外套轮廓 + 面料剖面','典型 3L 硬壳将面布、功能层、背衬复合。','剖面层距放大，胶层省略。功能层也可采用涂层等构造。'],
+ 'gore-tex':['吊牌上都有 GORE-TEX，防雨能力一样吗？','GORE-TEX 防水款能挡雨并传递水蒸气。WINDSTOPPER 侧重防风，能抵御轻雨。','图中仅以一种三层防水面料为例。层厚和间距已放大，箭头表示水分传递方向。'],
  'softshell':['看活动结构，也看有无功能膜','图中示例采用弹力织物、立领和分割袖。','外观不能识别有膜或无膜，需查构造说明和测试。'],
  'laminate':['2L、2.5L、3L 分别数什么','数的是面料构造层，游离里布与面料分开。','典型构造示意，层厚与间距无比例关系，省略胶层。'],
  'three-in-one':['两件可拆，三种穿法','外套单穿 + 内层单穿 + 内外组合。','示例内层为抓绒，实际也可采用羽绒或合纤填充。'],
@@ -1217,6 +1218,18 @@ function taxDrawing(id,prefix){
   return at(top('rain-shell',green),291,105)+call(26,89,'可调帽兜','观察脸部开口',290,94)+call(434,183,'前中开合','拉链与挡水设计',291,218,true)+call(25,286,'袖口与下摆','减少开口进水',198,267)+text(300,367,'接缝内侧还需检查压胶或其他密封',19)
  case 'hardshell':
   return at(top('hardshell',navy),150,128,.76)+text(150,330,'防护外套示例',18)+text(423,95,'典型 3L 剖面',20)+rect(340,128,168,29,4,green)+rect(340,184,168,9,2,rust)+rect(340,227,168,24,3,'#c3ccba')+text(424,149,'面布',17,'#fff')+text(424,178,'功能层',18)+text(424,274,'背衬',18)+stroke('M310 198H278',rust,2)+text(419,322,'层合结构需查资料',17)
+ case 'gore-tex':{
+  const blue='#206592',orange='#a94e2b'
+  a=rect(20,64,274,96,10,navy)+text(157,95,'GORE-TEX',24,cream)+text(157,118,'GUARANTEED TO KEEP YOU DRY',14,cream)+text(157,146,'持久防水 · 防风 · 透湿',19,cream)
+  a+=rect(306,64,274,96,10,'#dce6d8')+text(443,95,'WINDSTOPPER',23)+text(443,118,'by GORE-TEX LABS',16)+text(443,146,'防风 · 透湿 · 耐轻雨',19)
+  a+=text(300,194,'防水款示例  /  3L 面料剖面',21)+text(67,228,'衣外',18)+text(158,228,'雨水',19,blue)+text(273,228,'水蒸气',19,orange)
+  a+=rect(33,254,287,28,4,'#adc0ad')+rect(33,291,287,12,2,navy)+rect(33,312,287,26,4,'#ded1b5')
+  for(let x=41;x<308;x+=15)a+=stroke(`M${x} 277l9-18`,'#849e88',2)+stroke(`M${x} 319l7 12 7-12`,'#c0ad88',2)
+  a+=path('M43 254a13 13 0 0 1 26 0Z M81 254a8 8 0 0 1 16 0Z','#5d9dbc')+stroke('M48 248l3-2M85 252l2-2',cream,2)
+  a+=stroke('M158 238V285M149 276l9 9 9-9',blue,4)+line('M273 355V238',orange,4,'stroke-dasharray="8 5"')+stroke('M264 247l9-10 9 10',orange,4)
+  a+=text(341,274,'面布 · DWR 帮助水成珠',19,outline,'start')+text(341,303,'防水膜 · 阻挡液态水',19,navy,'start')+text(341,333,'背衬 · 保护膜的内侧',19,outline,'start')
+  return a+text(67,365,'衣内',18)+text(300,392,'衣内水蒸气分压更高时，水蒸气可向外传递',19,orange)
+ }
  case 'softshell':
   return at(top('softshell','#849887'),188,113,.85)+text(437,104,'构造先分两类',20)+rect(349,140,176,43,5,'#a9b59d')+text(437,168,'无膜织物示例',18)+rect(349,216,176,29,4,green)+rect(349,247,176,7,1,rust)+rect(349,256,176,21,3,'#bdc8ac')+text(437,308,'有膜复合示例',18)+stroke('M115 309H253M115 309l10-6m-10 6l10 6M253 309l-10-6m10 6l-10 6',rust,2)+text(181,345,'活动与弹性',19)
  case 'windbreaker':
@@ -1398,7 +1411,8 @@ const taxGroups=[
 ]
 const taxItems=[
  ['rain-shell','冲锋衣','Technical outdoor shell','shell','中文户外市场常用的防护外套名称。典型产品以挡风、防雨和水蒸气传递为目标，可采用硬壳构造，也会遇到内外组合或较宽泛的商业命名。','确认防雨范围、接缝密封、帽兜与门襟，再核对试验方法及适用标准。仅凭名称或防泼水水珠无法确定性能。','hardshell softshell three-in-one windbreaker',[6,2]],
- ['hardshell','硬壳','Hardshell','shell','通常指以防风、防水透湿为重点的壳层，常由面布与功能膜或涂层结合。名称中的“硬”不提供弯曲刚度或防护等级的统一数值。','查看复合构造、静水压及接缝密封。典型无保温填充硬壳需要按环境另配中层，柔软手感的面料也可能用于硬壳。','rain-shell softshell laminate',[6,2]],
+ ['hardshell','硬壳','Hardshell','shell','通常指以防风、防水透湿为重点的壳层，常由面布与功能膜或涂层结合。名称中的“硬”不提供弯曲刚度或防护等级的统一数值。','查看复合构造、静水压及接缝密封。典型无保温填充硬壳需要按环境另配中层，柔软手感的面料也可能用于硬壳。','rain-shell softshell laminate gore-tex',[6,2]],
+ ['gore-tex','GORE-TEX','Ingredient brand','shell','GORE‑TEX 是戈尔公司（Gore）的功能材料品牌。拿一件始祖鸟冲锋衣来说，始祖鸟的标识告诉你谁设计和销售这件衣服，GORE-TEX 的标识告诉你它用了谁的防护技术。商品标题有时简写成 Goretex 或 GTX。','看吊牌全称。GORE-TEX 防水系列主打持久防水、防风和透湿。WINDSTOPPER by GORE-TEX LABS 主打防风、透湿，能抵御轻雨。需要长时间淋雨时，选明确标注防水的款式。','rain-shell hardshell laminate softshell',[6,2]],
  ['softshell','软壳','Softshell','shell','强调活动自由、弹性与透气舒适的壳类服装。常见致密弹力织物、双层织物或复合材料，可有薄绒背面，也有不带绒版本。','区分无膜与有膜构造，检查空气透过、泼水与防水证据。有膜软壳也可能防水，但同类产品表现跨度很大。','hardshell windbreaker fleece',[6,2]],
  ['laminate','2L / 2.5L / 3L','Laminate construction','shell','描述防护面料的层合构造。2L 常为面布与功能层复合、另设游离里布，2.5L 在内面加保护印层，3L 将面布、功能层和背衬结合。','这里的 L 指面料构造层，不对应穿了几件衣服。防水与透湿还受具体材料和工艺影响，不能只按层数排名。','hardshell three-in-one',[1,2]],
  ['three-in-one','三合一','3-in-1 jacket','shell','可拆卸外套与内层的组合，内外各自单穿或一起穿，形成三种使用方式。内层可为抓绒或填充保温服。','这是整件的组合方式。外套仍需分别核对防护构造，内层单独核对保温与湿态表现。','laminate fleece padded',[6,1]],
@@ -1462,6 +1476,11 @@ const taxGuides={
  ['关于防水透湿','功能层可以采用不同膜材料或涂层技术。空气透过率与水蒸气透过并非同一指标。3L、厚手感或高价格都不足以单独证明更透湿、更耐用。'],
  ['关于保暖','常见单壳产品没有专门保温填充，但其挡风能减少对流散热。保温仍需连同内搭、空气层、运动和环境判断。']
  ],
+ 'gore-tex':[
+  ['为什么不同品牌的衣服都有这个标？','戈尔把这种合作称为 ingredient branding（成分品牌策略）。始祖鸟、猛犸象等品牌都能把戈尔的材料用在自己的产品上，并把这项技术标给消费者看。戈尔也参与成品测试，例如在模拟雨室里检查外套的防雨设计。裤子、鞋和手套上也能看到这个标。'],
+  ['既能挡雨，为什么又能透湿？','雨滴是液态水。防水膜能在一定水压下阻挡液态水穿过。汗液蒸发后，若衣内水蒸气分压高于外界，水蒸气就能通过面料向外传递。透湿和空气直接穿过布料是两回事。爬坡时出汗太快，汗液仍会积在衣内。'],
+  ['把「GORE-TEX 3L 硬壳」拆开读','GORE-TEX 指技术品牌，3L 指面布、功能膜和背衬复合成一块面料，硬壳描述外套的防护取向。单看品牌无法确定层数、膜材或保暖程度。例如部分新款采用膨体聚乙烯（ePE）膜。选雨衣还要看接缝密封、门襟和帽兜，选保暖衣还要看填充与内搭。']
+ ],
  'softshell':[
  ['先分清构造','无膜软壳常通过致密织造、纱线和整理兼顾挡风、透气与弹性。有膜软壳加入功能层，可能提高防风防水，同时改变空气交换与伸展表现。也有分区混合构造。'],
  ['与硬壳的比较条件','在相似重量与用途下，常见无膜弹力软壳更重视活动与空气交换，典型硬壳更重视持续雨雪防护。比较具体产品时仍须同方法数据，不能套用单一排名。'],
@@ -1504,6 +1523,12 @@ function drapingGuide(){
  '<p class="tax-fit-note">成衣照片可支持外观观察，立裁过程需要流程证据，护理稳定性需要相应试验。裁片数量、曲线数量、贴身程度和价格都不足以单独证明剪裁质量。</p></section>'
 }
 const taxSources=[
+ ['GORE-TEX · 合作品牌','https://www.gore-tex.com/about/brands','戈尔如何与多个成衣、鞋履品牌合作，以及 ingredient brand 的含义。'],
+ ['GORE‑TEX · 产品与技术','https://www.gore-tex.com/technology/gore-tex-products','用于核对 GORE‑TEX 产品覆盖范围和不同产品方案。官网描述不替代具体服装的结构标签和独立测试数据。'],
+ ['GORE‑TEX · WINDSTOPPER','https://www.gore-tex.com/technology/windstopper','用于区分防风、透气和耐轻雨定位与耐久防水产品。具体系列的构造和适用条件仍应按产品说明核对。'],
+ ['GORE‑TEX · DWR 护理说明','https://www.gore-tex.com/support/care/dwr','用于解释表面拒水整理与功能层的区别，以及拒水整理的维护边界。'],
+ ['GORE-TEX · 外套测试','https://www.gore-tex.com/technology/testing/outerwear','查看模拟雨室如何测试成衣防雨设计。'],
+ ['GORE-TEX · ePE 膜','https://www.gore-tex.com/technology/new-products','采用膨体聚乙烯膜的产品示例。'],
  ['FIT · Fashion Design 课程目录','https://catalog.fitnyc.edu/undergraduate/courses/fd/','FD 117 介绍用布料探索三维造型。FD 121 从原型发展平面纸样。FD 217 明确结合二维制版与三维立裁。用于理解方法与相互配合，不构成统一质量标准。'],
  ['NMSU · Pattern Alteration','https://pubs.nmsu.edu/_c/C228/index.html','用于查阅布纹、松量、设计线和关联裁片的调整原则。该指南主要针对常见女装纸样，本文未套用其尺寸表作为通用标准。'],
  ['REI · How to Choose Rainwear','https://www.rei.com/learn/expert-advice/rainwear.html','用于查阅软壳、硬壳、混合壳与典型层合构造。商业选购文章中的性能比较仅作常见趋势，具体产品需看同条件测试。'],
@@ -1531,6 +1556,7 @@ function taxonomyDetail(){
  ${t.id==='polka'?'<div class="seg" aria-label="改变波点直径">'+[4,8,12].map(n=>btn('tax-dot:'+n,n+' mm',taxDots===n?'on':'','',taxDots===n)).join('')+'</div>':''}</div></div>
  ${guides.map(([h,p])=>'<section class="tax-guide"><h3>'+h+'</h3><p>'+p+'</p></section>').join('')}
  ${t.id==='draping'?drapingGuide():''}
+ ${t.id==='gore-tex'?'<section class="tax-guide tax-fit-cases"><h3>试着判断，点开看解析</h3><details><summary>外套以前淋雨会结水珠，现在面布湿了一片。防水膜坏了吗？</summary><p>仅凭面布湿透还不能判断。面布上的耐久拒水整理（DWR）会随穿着和洗护减弱，水容易铺开并浸湿面布，即使膜仍然挡水，也会有湿冷感。先按洗标清洁和维护拒水层。若内侧同一处反复进水，再排查接缝、面料破损及开口进水。</p></details></section>':''}
  <div class="tax-related"><h3>接着辨认</h3><div>${t.related.map(id=>{const r=taxItems.find(r=>r.id===id);return '<a href="#taxonomy/'+id+'">'+r.name+'</a>'}).join('')}</div></div>
  <div class="tax-footer">${btn('jump:'+t.lesson.join(':'),icon('book-open')+'深入第 '+(t.lesson[0]+1)+' 课 · '+lessons[t.lesson[0]].unit,'outline')}
  <small>先识别名称，再进入材料、结构和测试原理。</small></div>`
@@ -1623,6 +1649,7 @@ function handout(o){
  <tbody>${rows.map(([name,a,b])=>`<tr><th scope="row">${name}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
  <h3>原理与推导</h3>${reasoning.map(v=>'<p>'+v+'</p>').join('')}
  ${L===2?'<div class="tax-course-link">'+btn('tax-open:draping',icon('book-open')+'补充阅读 · 立体剪裁与适体判断','link')+'</div>':''}
+ ${L===6?'<div class="tax-course-link">'+btn('tax-open:gore-tex',icon('book-open')+'补充阅读 · 看懂 GORE-TEX 标识','link')+'</div>':''}
  <h3>案例推演</h3><p>${o.sheet.example}</p>
  <h3>如何验证</h3><p>${method}</p>
  <div class="practice"><h3>实物作业</h3><p>${o.application}</p>${btn('edit',icon('square-pen')+'记在「'+topic()[0]+'」下','link')}</div>
