@@ -1412,7 +1412,7 @@ const taxGroups=[
 const taxItems=[
  ['rain-shell','冲锋衣','Technical outdoor shell','shell','中文户外市场常用的防护外套名称。典型产品以挡风、防雨和水蒸气传递为目标，可采用硬壳构造，也会遇到内外组合或较宽泛的商业命名。','确认防雨范围、接缝密封、帽兜与门襟，再核对试验方法及适用标准。仅凭名称或防泼水水珠无法确定性能。','hardshell softshell three-in-one windbreaker',[6,2]],
  ['hardshell','硬壳','Hardshell','shell','通常指以防风、防水透湿为重点的壳层，常由面布与功能膜或涂层结合。名称中的“硬”不提供弯曲刚度或防护等级的统一数值。','查看复合构造、静水压及接缝密封。典型无保温填充硬壳需要按环境另配中层，柔软手感的面料也可能用于硬壳。','rain-shell softshell laminate gore-tex',[6,2]],
- ['gore-tex','GORE-TEX','Ingredient brand','shell','GORE‑TEX 是戈尔公司（Gore）的功能材料品牌。拿一件始祖鸟冲锋衣来说，始祖鸟的标识告诉你谁设计和销售这件衣服，GORE-TEX 的标识告诉你它用了谁的防护技术。商品标题有时简写成 Goretex 或 GTX。','看吊牌全称。GORE-TEX 防水系列主打持久防水、防风和透湿。WINDSTOPPER by GORE-TEX LABS 主打防风、透湿，能抵御轻雨。需要长时间淋雨时，选明确标注防水的款式。','rain-shell hardshell laminate softshell',[6,2]],
+ ['gore-tex','GORE-TEX','Ingredient brand','shell','GORE‑TEX 是戈尔公司（Gore）的功能材料品牌。拿一件始祖鸟冲锋衣来说，始祖鸟的标识告诉你谁设计和销售这件衣服，GORE-TEX 的标识告诉你它用了谁的防护技术。商品标题有时简写成 Goretex 或 GTX。','看吊牌全称。GORE-TEX 防水系列主打持久防水、防风和透湿。WINDSTOPPER by GORE-TEX LABS 主打防风、透湿，能抵御轻雨。需要长时间淋雨时，选明确标注防水的款式。清洗护理先读成衣洗标，再区分去污、热激活与补做拒水整理。','rain-shell hardshell laminate softshell',[6,2]],
  ['softshell','软壳','Softshell','shell','强调活动自由、弹性与透气舒适的壳类服装。常见致密弹力织物、双层织物或复合材料，可有薄绒背面，也有不带绒版本。','区分无膜与有膜构造，检查空气透过、泼水与防水证据。有膜软壳也可能防水，但同类产品表现跨度很大。','hardshell windbreaker fleece',[6,2]],
  ['laminate','2L / 2.5L / 3L','Laminate construction','shell','描述防护面料的层合构造。2L 常为面布与功能层复合、另设游离里布，2.5L 在内面加保护印层，3L 将面布、功能层和背衬结合。','这里的 L 指面料构造层，不对应穿了几件衣服。防水与透湿还受具体材料和工艺影响，不能只按层数排名。','hardshell three-in-one',[1,2]],
  ['three-in-one','三合一','3-in-1 jacket','shell','可拆卸外套与内层的组合，内外各自单穿或一起穿，形成三种使用方式。内层可为抓绒或填充保温服。','这是整件的组合方式。外套仍需分别核对防护构造，内层单独核对保温与湿态表现。','laminate fleece padded',[6,1]],
@@ -1522,11 +1522,33 @@ function drapingGuide(){
  '<h3>点开常见现象，练习判断</h3><div class="tax-fit-cases">'+taxFittingCases.map(([question,answer])=>'<details><summary>'+question+'</summary><p>'+answer+'</p></details>').join('')+'</div>'+
  '<p class="tax-fit-note">成衣照片可支持外观观察，立裁过程需要流程证据，护理稳定性需要相应试验。裁片数量、曲线数量、贴身程度和价格都不足以单独证明剪裁质量。</p></section>'
 }
+function goreTexCare(){
+ return `<section class="tax-guide" id="goretex-care" aria-labelledby="goretex-care-title">
+ <h3 id="goretex-care-title">防水外套怎样清洗？</h3>
+ <p>普通 GORE-TEX 外套可以按洗标水洗。汗渍、皮脂、防晒霜和泥污会影响表面拒水表现，脏了应清洁，无须等到固定穿着次数。以下适用于常见有面布的 GORE-TEX 外套，整件衣服的洗标和品牌说明优先。</p>
+ <p><strong>特殊款先排除</strong>　SHAKEDRY 等持久成珠表面产品没有常规纺织面布。官方要求轻柔机洗、40℃，禁止烘干、熨烫、干洗、漂白和补做 DWR，仍须核对成衣洗标。</p>
+ <ol class="tax-fit-steps">
+ <li><strong>洗前准备。</strong>清空口袋，拉好主拉链、口袋和腋下拉链，扣好魔术贴和松散袢带。领口、袖口的污渍可先局部涂少量液体洗涤剂，避免硬刷磨擦。</li>
+ <li><strong>少量液体洗涤剂。</strong>选择无柔顺成分的产品或适用于防水透湿服装的专用清洗剂，按用量说明使用。不要用洗衣粉、柔顺剂、漂白剂或去渍剂，也不要与重污衣物混洗。</li>
+ <li><strong>按洗标轻柔洗、少脱水、充分漂净。</strong>GORE 的普通外套通用建议是 40℃、轻柔程序、减少脱水，并漂洗两遍。若成衣洗标限 30℃，就不超过 30℃，其他程序限制也须同时遵守。</li>
+ <li><strong>干燥与热激活分开看。</strong>先按洗标晾干或温和滚筒干燥，避免高温。仅在成衣允许烘干时，普通有面布外套干后可再温和烘约 20 分钟，帮助恢复原有 DWR。洗标禁止烘干时跳过此方法。</li>
+ <li><strong>确认是否需要补做 DWR。</strong>清洁并按允许方式热激活后，面布仍很快吸水铺湿，才考虑兼容该衣物的喷涂型或浸洗型拒水护理剂。按护理剂和成衣说明施工、干燥或加热，不能统一套用温度。</li>
+ </ol>
+ <div class="tax-fit-cases">
+ <details><summary>没有烘干机，怎么办？</summary><p>按洗标自然干燥。只有成衣允许熨烫时，才考虑 GORE 建议的温和熨烫恢复拒水性，衣物干透后隔一层布、不用蒸汽，并遵守洗标温度。禁止熨烫或无法确认时，跳过加热，向服装品牌核对护理方案。不要自行用高温烘烤代替。</p></details>
+ <details><summary>专用清洗剂和拒水护理剂，要买哪一种？</summary><p>清洗剂负责去污，拒水护理剂负责补充面布表面整理。先清洗，再判断是否需要补做拒水。普通无柔顺成分的液体洗涤剂也在 GORE 的建议范围内。拒水剂无法修补破洞、防水膜脱层或开胶的压胶条，这些情况需要维修。</p></details>
+ <details><summary>能不能手洗或送去干洗？</summary><p>看成衣洗标。洗标允许手洗时，用规定水温轻揉、充分漂净，避免拧绞。不要默认所有防水外套都能干洗，成衣明确允许时再交给了解功能服装护理的店家，并说明面料与拒水整理要求。SHAKEDRY 禁止干洗。</p></details>
+ </div>
+ <p><a href="https://www.gore-tex.com/support/care/outerwear" target="_blank" rel="noopener noreferrer">GORE 官方外套护理 ↗</a>　<a href="https://www.gore-tex.com/support/care/dwr" target="_blank" rel="noopener noreferrer">DWR 维护说明 ↗</a></p>
+ ${btn('jump:9:2',icon('book-open')+'第 10 课 · 读懂洗标与干燥符号','link')}
+ </section>`
+}
 const taxSources=[
  ['GORE-TEX · 合作品牌','https://www.gore-tex.com/about/brands','戈尔如何与多个成衣、鞋履品牌合作，以及 ingredient brand 的含义。'],
  ['GORE‑TEX · 产品与技术','https://www.gore-tex.com/technology/gore-tex-products','用于核对 GORE‑TEX 产品覆盖范围和不同产品方案。官网描述不替代具体服装的结构标签和独立测试数据。'],
  ['GORE‑TEX · WINDSTOPPER','https://www.gore-tex.com/technology/windstopper','用于区分防风、透气和耐轻雨定位与耐久防水产品。具体系列的构造和适用条件仍应按产品说明核对。'],
  ['GORE‑TEX · DWR 护理说明','https://www.gore-tex.com/support/care/dwr','用于解释表面拒水整理与功能层的区别，以及拒水整理的维护边界。'],
+ ['GORE-TEX · 外套清洗与干燥','https://www.gore-tex.com/support/care/outerwear','普通外套清洗、热激活、补做 DWR，以及 SHAKEDRY 等特殊款的护理限制。'],
  ['GORE-TEX · 外套测试','https://www.gore-tex.com/technology/testing/outerwear','查看模拟雨室如何测试成衣防雨设计。'],
  ['GORE-TEX · ePE 膜','https://www.gore-tex.com/technology/new-products','采用膨体聚乙烯膜的产品示例。'],
  ['FIT · Fashion Design 课程目录','https://catalog.fitnyc.edu/undergraduate/courses/fd/','FD 117 介绍用布料探索三维造型。FD 121 从原型发展平面纸样。FD 217 明确结合二维制版与三维立裁。用于理解方法与相互配合，不构成统一质量标准。'],
@@ -1557,6 +1579,7 @@ function taxonomyDetail(){
  ${guides.map(([h,p])=>'<section class="tax-guide"><h3>'+h+'</h3><p>'+p+'</p></section>').join('')}
  ${t.id==='draping'?drapingGuide():''}
  ${t.id==='gore-tex'?'<section class="tax-guide tax-fit-cases"><h3>试着判断，点开看解析</h3><details><summary>外套以前淋雨会结水珠，现在面布湿了一片。防水膜坏了吗？</summary><p>仅凭面布湿透还不能判断。面布上的耐久拒水整理（DWR）会随穿着和洗护减弱，水容易铺开并浸湿面布，即使膜仍然挡水，也会有湿冷感。先按洗标清洁和维护拒水层。若内侧同一处反复进水，再排查接缝、面料破损及开口进水。</p></details></section>':''}
+ ${t.id==='gore-tex'?goreTexCare():''}
  <div class="tax-related"><h3>接着辨认</h3><div>${t.related.map(id=>{const r=taxItems.find(r=>r.id===id);return '<a href="#taxonomy/'+id+'">'+r.name+'</a>'}).join('')}</div></div>
  <div class="tax-footer">${btn('jump:'+t.lesson.join(':'),icon('book-open')+'深入第 '+(t.lesson[0]+1)+' 课 · '+lessons[t.lesson[0]].unit,'outline')}
  <small>先识别名称，再进入材料、结构和测试原理。</small></div>`
@@ -1650,6 +1673,7 @@ function handout(o){
  <h3>原理与推导</h3>${reasoning.map(v=>'<p>'+v+'</p>').join('')}
  ${L===2?'<div class="tax-course-link">'+btn('tax-open:draping',icon('book-open')+'补充阅读 · 立体剪裁与适体判断','link')+'</div>':''}
  ${L===6?'<div class="tax-course-link">'+btn('tax-open:gore-tex',icon('book-open')+'补充阅读 · 看懂 GORE-TEX 标识','link')+'</div>':''}
+ ${L===9?'<div class="tax-course-link">'+btn('tax-open:gore-tex',icon('book-open')+'补充阅读 · 防水外套清洗与拒水护理','link')+'</div>':''}
  <h3>案例推演</h3><p>${o.sheet.example}</p>
  <h3>如何验证</h3><p>${method}</p>
  <div class="practice"><h3>实物作业</h3><p>${o.application}</p>${btn('edit',icon('square-pen')+'记在「'+topic()[0]+'」下','link')}</div>
